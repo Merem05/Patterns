@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Город паттернов — тренажёр по GoF</title>
+<style>
+:root{--bg1:#0c1226;--bg2:#14213d;--card:#16213f;--card2:#1f2e57;--text:#eef2ff;--muted:#9fb0d8;--cyan:#4cc9f0;--orange:#ff9f43;--green:#3ddc97;--pink:#ff5c8a;--yellow:#ffd166;--purple:#8b6cff;--line:#ffffff1a}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--text);min-height:100vh;
+background-color:var(--bg1);
+background-image:linear-gradient(#4cc9f00d 1px,transparent 1px),linear-gradient(90deg,#4cc9f00d 1px,transparent 1px),radial-gradient(circle at 80% 0%,#3a6df033,transparent 45%),linear-gradient(160deg,var(--bg1),var(--bg2));
+background-size:32px 32px,32px 32px,auto,auto}
+.app{max-width:1080px;margin:0 auto;padding:16px 14px 70px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.logo{font-size:26px;font-weight:800;cursor:pointer}
+.logo span{color:var(--orange)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;visibility:hidden}
+.pill{background:var(--card);padding:6px 12px;border-radius:20px;font-weight:700;font-size:15px;border:1px solid var(--line)}
+.screen{display:none}.screen.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel{background:var(--card);border-radius:20px;padding:20px;border:1px solid var(--line);box-shadow:0 10px 30px #0006;margin-bottom:16px}
+h2,h3,h4{margin:0 0 10px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mode{background:linear-gradient(145deg,var(--card2),var(--card));border-radius:18px;padding:16px;cursor:pointer;border:2px solid transparent;transition:.2s;box-shadow:0 6px 18px #0005}
+.mode:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.mode .ic{font-size:34px}
+.mode h3{font-size:18px;margin:6px 0 4px}
+.mode p{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+.mode.gold{border-color:var(--orange)}
+.btn{background:var(--purple);color:#fff;border:none;border-radius:12px;padding:11px 20px;font-size:16px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn.green{background:var(--green);color:#082a1c}
+.btn.orange{background:var(--orange);color:#2b1700}
+.btn.ghost{background:transparent;border:2px solid #ffffff30}
+.btn.small{padding:7px 12px;font-size:14px}
+/* город */
+.district{margin:10px 0 4px;font-weight:800;color:var(--cyan)}
+.city{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:8px}
+.tile{background:#0f1a36;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;cursor:pointer;transition:.15s}
+.tile:hover{border-color:var(--orange);transform:translateY(-2px)}
+.tile .b{font-size:30px}
+.tile .n{font-size:14px;font-weight:700;margin:2px 0 6px}
+.tile .bar{height:6px;background:#ffffff18;border-radius:4px;overflow:hidden}
+.tile .bar i{display:block;height:100%;background:var(--green)}
+.tile .crown{font-size:13px;color:var(--yellow);min-height:16px}
+/* теория */
+.lib{display:grid;grid-template-columns:230px 1fr;gap:16px}
+.side{position:sticky;top:10px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;max-height:90vh;overflow:auto}
+.side .grp{color:var(--cyan);font-weight:800;font-size:13px;margin:10px 0 4px;text-transform:uppercase}
+.side button{display:block;width:100%;text-align:left;background:transparent;border:none;color:var(--text);padding:7px 10px;border-radius:10px;cursor:pointer;font-size:15px}
+.side button:hover{background:var(--card2)}
+.side button.on{background:var(--purple)}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;margin-right:6px}
+.badge.creational{background:#3ddc9726;color:var(--green)}
+.badge.structural{background:#4cc9f026;color:var(--cyan)}
+.badge.behavioral{background:#ff9f4326;color:var(--orange)}
+.sec{margin:16px 0}
+.sec h4{color:var(--orange);font-size:16px;text-transform:uppercase;letter-spacing:.4px}
+.sec ul{margin:6px 0;padding-left:22px;line-height:1.6}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.good{border-left:4px solid var(--green);padding-left:12px}
+.bad{border-left:4px solid var(--pink);padding-left:12px}
+table.roles{border-collapse:collapse;width:100%}
+table.roles td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.roles td:first-child{font-weight:800;color:var(--cyan);white-space:nowrap}
+pre.code,pre.uml{background:#0a1226;border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:auto;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:1.5;margin:8px 0;color:#d7e3ff}
+pre.uml{color:var(--cyan)}
+.k{color:#ff79c6}.s{color:#f1fa8c}.c{color:#6c7ea8;font-style:italic}.t{color:#8be9fd}
+.related{background:#0f1a36;border-radius:12px;padding:10px 14px;margin:6px 0}
+details summary{cursor:pointer;color:var(--cyan);font-weight:700;margin:6px 0}
+/* игра */
+.mascot{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.mascot .em{font-size:44px}
+.bubble{background:var(--card2);padding:10px 14px;border-radius:16px;font-size:15px}
+.label{color:var(--muted);font-size:14px;margin-bottom:8px}
+.prompt{font-size:20px;margin:8px 0 14px;line-height:1.5}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:var(--card2);color:var(--text);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:17px;font-weight:700;cursor:pointer;transition:.15s;text-align:left}
+.choice:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.choice.right{background:#1c5b44;border-color:var(--green)}
+.choice.wrong{background:#6a2540;border-color:var(--pink)}
+.choice.locked{pointer-events:none}
+.bugcode{background:#0a1226;border:1px solid var(--line);border-radius:12px;padding:8px;font-family:Consolas,'Courier New',monospace;font-size:15px;overflow:auto}
+.bugline{display:flex;gap:10px;padding:3px 8px;border-radius:6px;cursor:pointer;white-space:pre}
+.bugline:hover{background:#4cc9f022}
+.bugline .no{color:#5d6f9a;width:22px;text-align:right;flex:0 0 22px}
+.bugline.right{background:#1c5b44}.bugline.wrong{background:#6a2540}.bugline.locked{pointer-events:none}
+.blank{background:#ff9f4333;border:2px dashed var(--orange);border-radius:6px;padding:0 8px;color:var(--orange);font-weight:800}
+.rolesrow{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.rolesrow b{min-width:220px;color:var(--cyan)}
+select.sel{background:#0a1226;color:var(--text);border:2px solid #ffffff33;border-radius:10px;padding:8px 10px;font-size:16px;min-width:200px}
+select.sel.right{border-color:var(--green)}select.sel.wrong{border-color:var(--pink)}
+.hintbox{margin-top:12px;background:#33295f;border-left:5px solid var(--yellow);padding:10px 14px;border-radius:10px;display:none}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;display:none;line-height:1.6}
+.fb.ok{background:#173d31;border:2px solid var(--green)}
+.fb.bad{background:#40202f;border:2px solid var(--pink)}
+.fb-title{font-size:19px;font-weight:800;margin-bottom:6px}
+.fb p{margin:6px 0}
+.next{margin-top:14px;display:none}
+.stars{font-size:54px;margin:10px 0}
+.center{text-align:center}
+/* практикум */
+textarea.editor{width:100%;min-height:300px;background:#0a1226;color:#d7e3ff;border:2px solid #ffffff2a;border-radius:12px;padding:12px;font-family:Consolas,'Courier New',monospace;font-size:15px;line-height:1.5;tab-size:4;resize:vertical}
+textarea.editor:focus{outline:none;border-color:var(--cyan)}
+.checks{margin:10px 0}
+.checks div{padding:6px 10px;border-radius:8px;margin:4px 0;background:#0f1a36}
+.checks .ok{border-left:4px solid var(--green)}.checks .no{border-left:4px solid var(--pink)}.checks .bonus{border-left:4px solid var(--yellow)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+select.pick{background:#0a1226;color:var(--text);border:2px solid #ffffff33;border-radius:10px;padding:9px 12px;font-size:16px}
+@media(max-width:820px){.lib{grid-template-columns:1fr}.side{position:static;max-height:none}.cols{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.rolesrow b{min-width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo" onclick="goMenu()">🏙️ Город <span>паттернов</span></div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section id="menu" class="screen active">
+    <div class="panel">
+      <h2>Архитектурный тренажёр по паттернам проектирования</h2>
+      <p class="muted" style="margin:0 0 6px">13 паттернов GoF: порождающие, структурные, поведенческие. Учите теорию, отвечайте на вопросы, исправляйте чужие баги и пишите код — здания города растут вместе с вашими знаниями.</p>
+      <p class="muted" style="margin:0;font-size:14px">Основа: Э. Гамма, Р. Хелм, Р. Джонсон, Дж. Влиссидес «Паттерны объектно-ориентированного проектирования» (Питер, 2021). Все тексты изложены своими словами. Примеры кода — на C#, см. также проект PatternsDemo.</p>
+    </div>
+    <div class="panel">
+      <h3>🗺️ Карта знаний</h3>
+      <div id="city"></div>
+      <div class="muted" style="font-size:13px">🏗️ нет данных · 🏠 начато · 🏢 хорошо · 🏰 отлично · 👑 написан код в практикуме. Нажмите на здание — откроется теория.</div>
+    </div>
+    <div class="grid">
+      <div class="mode gold" onclick="openLib('simpleFactory')"><div class="ic">📚</div><h3>Теория и примеры</h3><p>Назначение, структура, плюсы и минусы, пример из книги, код на C#.</p></div>
+      <div class="mode" onclick="startGame('scenario')"><div class="ic">🎯</div><h3>Какой паттерн?</h3><p>Ситуации из практики: выберите подходящий паттерн.</p></div>
+      <div class="mode" onclick="startGame('fill')"><div class="ic">🧩</div><h3>Дополни код</h3><p>Пропущено ключевое слово или выражение в реализации паттерна.</p></div>
+      <div class="mode" onclick="startGame('bug')"><div class="ic">🐞</div><h3>Найди ошибку</h3><p>В реализации паттерна есть строка, нарушающая его идею.</p></div>
+      <div class="mode" onclick="startGame('roles')"><div class="ic">🏗️</div><h3>Архитектор: роли</h3><p>Сопоставьте классы из задачи с ролями паттерна (как на UML).</p></div>
+      <div class="mode" onclick="startGame('compare')"><div class="ic">⚖️</div><h3>Чем отличаются</h3><p>Похожие паттерны и классификация GoF.</p></div>
+      <div class="mode gold" onclick="openPracticum(null)"><div class="ic">💻</div><h3>Практикум: напиши код</h3><p>Напишите реализацию на C# — проверка по ключевым признакам паттерна.</p></div>
+      <div class="mode" onclick="startGame('exam')"><div class="ic">🏆</div><h3>Экзамен</h3><p>Все типы вопросов вперемешку по всем паттернам.</p></div>
+    </div>
+  </section>
+
+  <section id="library" class="screen">
+    <div class="lib">
+      <div class="side" id="libSide"></div>
+      <div class="panel" id="libMain"></div>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="panel">
+      <div class="mascot"><div class="em" id="mEm">🧑‍💻</div><div class="bubble" id="mTxt"></div></div>
+      <div class="label" id="qLabel"></div>
+      <div class="prompt" id="qText"></div>
+      <div id="qBody"></div>
+      <div style="margin-top:12px"><button class="btn ghost small" id="hintBtn">💡 Подсказка</button> <button class="btn small" id="checkBtn" style="display:none">Проверить</button></div>
+      <div class="hintbox" id="hintBox"></div>
+      <div class="fb" id="fb"></div>
+      <div class="next" id="nextWrap"><button class="btn green" id="nextBtn">Дальше →</button></div>
+    </div>
+  </section>
+
+  <section id="result" class="screen">
+    <div class="panel center">
+      <h2 id="resTitle"></h2>
+      <div class="stars" id="resStars"></div>
+      <p id="resText" class="prompt"></p>
+      <p class="muted" id="resBest"></p>
+      <button class="btn green" onclick="replay()">Играть ещё</button>
+      <button class="btn ghost" onclick="goMenu()">В меню</button>
+    </div>
+  </section>
+
+  <section id="practicum" class="screen">
+    <div class="panel">
+      <h2>💻 Практикум: напиши код</h2>
+      <p class="muted">Пишите реализацию на C#. Проверка — по ключевым признакам паттерна (это не компилятор): шаблонные имена классов из задания менять не нужно. Лучшее решение — то, которое вы сможете объяснить!</p>
+      <div class="row"><select class="pick" id="pxSel" onchange="pxLoad(this.value)"></select></div>
+      <div id="pxBody"></div>
+    </div>
+  </section>
+</div>
+<script>
+var CODE = {"simpleFactory": "using System;\n\nnamespace PatternsDemo.SimpleFactorySample\n{\n    // Продукт: общий интерфейс\n    public interface IShape\n    {\n        void Draw();\n    }\n\n    public class Circle : IShape\n    {\n        public void Draw() { Console.WriteLine(\"Рисую круг\"); }\n    }\n\n    public class Square : IShape\n    {\n        public void Draw() { Console.WriteLine(\"Рисую квадрат\"); }\n    }\n\n    // Простая фабрика: один статический метод решает, какой класс создать\n    public static class ShapeFactory\n    {\n        public static IShape Create(string type)\n        {\n            if (type == \"circle\") return new Circle();\n            if (type == \"square\") return new Square();\n            throw new ArgumentException(\"Неизвестная фигура: \" + type);\n        }\n    }\n\n    public static class SimpleFactoryDemo\n    {\n        public static void Run()\n        {\n            // Клиент знает только интерфейс IShape и фабрику\n            IShape a = ShapeFactory.Create(\"circle\");\n            IShape b = ShapeFactory.Create(\"square\");\n            a.Draw();\n            b.Draw();\n        }\n    }\n}\n", "factoryMethod": "using System;\n\nnamespace PatternsDemo.FactoryMethodSample\n{\n    // Product\n    public abstract class Document\n    {\n        public abstract void Open();\n    }\n\n    public class TextDocument : Document\n    {\n        public override void Open() { Console.WriteLine(\"Открыт текстовый документ\"); }\n    }\n\n    public class DrawingDocument : Document\n    {\n        public override void Open() { Console.WriteLine(\"Открыт чертёж\"); }\n    }\n\n    // Creator: алгоритм известен, а какой документ создавать - решают наследники\n    public abstract class EditorApp\n    {\n        // Фабричный метод\n        protected abstract Document CreateDocument();\n\n        public void NewDocument()\n        {\n            Document doc = CreateDocument();\n            doc.Open();\n        }\n    }\n\n    // ConcreteCreator\n    public class TextApp : EditorApp\n    {\n        protected override Document CreateDocument() { return new TextDocument(); }\n    }\n\n    public class DrawingApp : EditorApp\n    {\n        protected override Document CreateDocument() { return new DrawingDocument(); }\n    }\n\n    public static class FactoryMethodDemo\n    {\n        public static void Run()\n        {\n            EditorApp app1 = new TextApp();\n            EditorApp app2 = new DrawingApp();\n            app1.NewDocument();\n            app2.NewDocument();\n        }\n    }\n}\n", "prototype": "using System;\nusing System.Collections.Generic;\n\nnamespace PatternsDemo.PrototypeSample\n{\n    public class Style\n    {\n        public string Color;\n        public Style(string color) { Color = color; }\n    }\n\n    // Prototype: умеет клонировать себя\n    public abstract class Shape\n    {\n        public int X;\n        public int Y;\n        public Style Style;\n        public abstract Shape Clone();\n        public abstract void Show();\n    }\n\n    // ConcretePrototype\n    public class Rectangle : Shape\n    {\n        public int Width;\n        public int Height;\n\n        public override Shape Clone()\n        {\n            Rectangle copy = new Rectangle();\n            copy.X = X;\n            copy.Y = Y;\n            copy.Width = Width;\n            copy.Height = Height;\n            copy.Style = new Style(Style.Color);   // глубокая копия вложенного объекта\n            return copy;\n        }\n\n        public override void Show()\n        {\n            Console.WriteLine(\"Прямоугольник \" + Width + \"x\" + Height + \" в (\" + X + \", \" + Y + \"), цвет: \" + Style.Color);\n        }\n    }\n\n    // Менеджер прототипов (необязательная часть паттерна)\n    public class ShapeRegistry\n    {\n        private Dictionary<string, Shape> prototypes = new Dictionary<string, Shape>();\n\n        public void Register(string key, Shape prototype) { prototypes[key] = prototype; }\n\n        public Shape Create(string key) { return prototypes[key].Clone(); }\n    }\n\n    public static class PrototypeDemo\n    {\n        public static void Run()\n        {\n            Rectangle sample = new Rectangle();\n            sample.Width = 10;\n            sample.Height = 5;\n            sample.Style = new Style(\"красный\");\n\n            ShapeRegistry registry = new ShapeRegistry();\n            registry.Register(\"rect\", sample);\n\n            Shape copy = registry.Create(\"rect\");\n            copy.X = 100;\n            copy.Style.Color = \"синий\";\n\n            sample.Show();   // образец не изменился\n            copy.Show();\n        }\n    }\n}\n", "singleton": "using System;\nusing System.Collections.Generic;\n\nnamespace PatternsDemo.SingletonSample\n{\n    public class Logger\n    {\n        private static Logger instance;\n        private static object sync = new object();\n        private List<string> messages = new List<string>();\n\n        // Закрытый конструктор: снаружи new Logger() невозможен\n        private Logger() { }\n\n        // Единственная точка доступа\n        public static Logger Instance\n        {\n            get\n            {\n                lock (sync)\n                {\n                    if (instance == null) instance = new Logger();\n                    return instance;\n                }\n            }\n        }\n\n        public void Log(string text)\n        {\n            messages.Add(text);\n            Console.WriteLine(\"[LOG] \" + text);\n        }\n\n        public int Count { get { return messages.Count; } }\n    }\n\n    public static class SingletonDemo\n    {\n        public static void Run()\n        {\n            Logger.Instance.Log(\"Первое сообщение\");\n            Logger.Instance.Log(\"Второе сообщение\");\n\n            Logger a = Logger.Instance;\n            Logger b = Logger.Instance;\n            Console.WriteLine(\"Это один и тот же объект? \" + (a == b));\n            Console.WriteLine(\"Всего сообщений: \" + a.Count);\n        }\n    }\n}\n", "adapter": "using System;\n\nnamespace PatternsDemo.AdapterSample\n{\n    // Target: интерфейс, который ждёт клиент\n    public interface IPrinter\n    {\n        void Print(string text);\n    }\n\n    // Adaptee: готовый класс с другим интерфейсом (менять его нельзя)\n    public class OldLabelPrinter\n    {\n        public void PrintLabel(string text, int width)\n        {\n            Console.WriteLine(\"[\" + text.PadRight(width) + \"]\");\n        }\n    }\n\n    // Adapter: приводит Adaptee к Target\n    public class LabelPrinterAdapter : IPrinter\n    {\n        private OldLabelPrinter old;\n\n        public LabelPrinterAdapter(OldLabelPrinter old)\n        {\n            this.old = old;\n        }\n\n        public void Print(string text)\n        {\n            old.PrintLabel(text, 20);\n        }\n    }\n\n    // Client работает только с IPrinter\n    public class Report\n    {\n        public void Show(IPrinter printer)\n        {\n            printer.Print(\"Отчёт готов\");\n        }\n    }\n\n    public static class AdapterDemo\n    {\n        public static void Run()\n        {\n            IPrinter printer = new LabelPrinterAdapter(new OldLabelPrinter());\n            Report report = new Report();\n            report.Show(printer);\n        }\n    }\n}\n", "bridge": "using System;\n\nnamespace PatternsDemo.BridgeSample\n{\n    // Implementor: интерфейс реализации (как рисовать)\n    public interface IRenderer\n    {\n        void RenderCircle(int radius);\n        void RenderSquare(int side);\n    }\n\n    public class VectorRenderer : IRenderer\n    {\n        public void RenderCircle(int radius) { Console.WriteLine(\"Вектор: круг, радиус \" + radius); }\n        public void RenderSquare(int side) { Console.WriteLine(\"Вектор: квадрат, сторона \" + side); }\n    }\n\n    public class RasterRenderer : IRenderer\n    {\n        public void RenderCircle(int radius) { Console.WriteLine(\"Растр: круг из точек, радиус \" + radius); }\n        public void RenderSquare(int side) { Console.WriteLine(\"Растр: квадрат из пикселей, сторона \" + side); }\n    }\n\n    // Abstraction: держит ссылку на реализацию (это и есть \"мост\")\n    public abstract class Shape\n    {\n        protected IRenderer renderer;\n\n        protected Shape(IRenderer renderer)\n        {\n            this.renderer = renderer;\n        }\n\n        public abstract void Draw();\n    }\n\n    // RefinedAbstraction\n    public class Circle : Shape\n    {\n        private int radius;\n\n        public Circle(IRenderer renderer, int radius) : base(renderer)\n        {\n            this.radius = radius;\n        }\n\n        public override void Draw() { renderer.RenderCircle(radius); }\n    }\n\n    public class Square : Shape\n    {\n        private int side;\n\n        public Square(IRenderer renderer, int side) : base(renderer)\n        {\n            this.side = side;\n        }\n\n        public override void Draw() { renderer.RenderSquare(side); }\n    }\n\n    public static class BridgeDemo\n    {\n        public static void Run()\n        {\n            // Любую фигуру можно сочетать с любым способом отрисовки\n            Shape a = new Circle(new VectorRenderer(), 5);\n            Shape b = new Circle(new RasterRenderer(), 5);\n            Shape c = new Square(new VectorRenderer(), 3);\n            a.Draw();\n            b.Draw();\n            c.Draw();\n        }\n    }\n}\n", "composite": "using System;\nusing System.Collections.Generic;\n\nnamespace PatternsDemo.CompositeSample\n{\n    // Component\n    public abstract class Graphic\n    {\n        public abstract void Draw(string indent);\n        public abstract int Count();\n    }\n\n    // Leaf\n    public class Line : Graphic\n    {\n        public override void Draw(string indent) { Console.WriteLine(indent + \"Линия\"); }\n        public override int Count() { return 1; }\n    }\n\n    public class Text : Graphic\n    {\n        private string caption;\n        public Text(string caption) { this.caption = caption; }\n        public override void Draw(string indent) { Console.WriteLine(indent + \"Текст: \" + caption); }\n        public override int Count() { return 1; }\n    }\n\n    // Composite: содержит других Graphic (в том числе другие Picture)\n    public class Picture : Graphic\n    {\n        private string name;\n        private List<Graphic> children = new List<Graphic>();\n\n        public Picture(string name) { this.name = name; }\n\n        public void Add(Graphic g) { children.Add(g); }\n\n        public override void Draw(string indent)\n        {\n            Console.WriteLine(indent + \"Группа \" + name + \":\");\n            foreach (Graphic g in children)\n            {\n                g.Draw(indent + \"  \");\n            }\n        }\n\n        public override int Count()\n        {\n            int sum = 0;\n            foreach (Graphic g in children)\n            {\n                sum += g.Count();\n            }\n            return sum;\n        }\n    }\n\n    public static class CompositeDemo\n    {\n        public static void Run()\n        {\n            Picture inner = new Picture(\"внутренняя\");\n            inner.Add(new Line());\n            inner.Add(new Text(\"привет\"));\n\n            Picture root = new Picture(\"главная\");\n            root.Add(new Line());\n            root.Add(inner);\n\n            root.Draw(\"\");\n            Console.WriteLine(\"Всего простых элементов: \" + root.Count());\n        }\n    }\n}\n", "decorator": "using System;\n\nnamespace PatternsDemo.DecoratorSample\n{\n    // Component\n    public interface IDataSource\n    {\n        void Write(string data);\n        string Read();\n    }\n\n    // ConcreteComponent\n    public class MemorySource : IDataSource\n    {\n        private string stored = \"\";\n        public void Write(string data) { stored = data; }\n        public string Read() { return stored; }\n    }\n\n    // Decorator: тот же интерфейс + ссылка на оборачиваемый объект\n    public abstract class SourceDecorator : IDataSource\n    {\n        protected IDataSource inner;\n\n        protected SourceDecorator(IDataSource source)\n        {\n            inner = source;\n        }\n\n        public virtual void Write(string data) { inner.Write(data); }\n        public virtual string Read() { return inner.Read(); }\n    }\n\n    // ConcreteDecorator: шифрование (сдвиг символов)\n    public class EncryptDecorator : SourceDecorator\n    {\n        public EncryptDecorator(IDataSource source) : base(source) { }\n\n        public override void Write(string data) { inner.Write(Shift(data, 1)); }\n        public override string Read() { return Shift(inner.Read(), -1); }\n\n        private string Shift(string text, int k)\n        {\n            char[] chars = text.ToCharArray();\n            for (int i = 0; i < chars.Length; i++)\n            {\n                chars[i] = (char)(chars[i] + k);\n            }\n            return new string(chars);\n        }\n    }\n\n    // ConcreteDecorator: журналирование\n    public class LoggingDecorator : SourceDecorator\n    {\n        public LoggingDecorator(IDataSource source) : base(source) { }\n\n        public override void Write(string data)\n        {\n            Console.WriteLine(\"Запись: \" + data);\n            inner.Write(data);\n        }\n\n        public override string Read()\n        {\n            string result = inner.Read();\n            Console.WriteLine(\"Чтение: \" + result);\n            return result;\n        }\n    }\n\n    public static class DecoratorDemo\n    {\n        public static void Run()\n        {\n            MemorySource memory = new MemorySource();\n\n            // Слои оборачиваются в любом порядке и сочетании\n            IDataSource source = new LoggingDecorator(new EncryptDecorator(memory));\n\n            source.Write(\"hello\");\n            Console.WriteLine(\"В памяти лежит: \" + memory.Read());\n            Console.WriteLine(\"Прочитано: \" + source.Read());\n        }\n    }\n}\n", "command": "using System;\nusing System.Collections.Generic;\n\nnamespace PatternsDemo.CommandSample\n{\n    // Receiver: знает, как выполнить работу\n    public class TextEditor\n    {\n        public string Text = \"\";\n    }\n\n    // Command\n    public interface ICommand\n    {\n        void Execute();\n        void Undo();\n    }\n\n    // ConcreteCommand\n    public class AppendCommand : ICommand\n    {\n        private TextEditor editor;\n        private string added;\n\n        public AppendCommand(TextEditor editor, string added)\n        {\n            this.editor = editor;\n            this.added = added;\n        }\n\n        public void Execute()\n        {\n            editor.Text += added;\n        }\n\n        public void Undo()\n        {\n            editor.Text = editor.Text.Substring(0, editor.Text.Length - added.Length);\n        }\n    }\n\n    // Invoker: запускает команды и помнит историю\n    public class CommandHistory\n    {\n        private Stack<ICommand> history = new Stack<ICommand>();\n\n        public void Run(ICommand command)\n        {\n            command.Execute();\n            history.Push(command);\n        }\n\n        public void UndoLast()\n        {\n            if (history.Count > 0)\n            {\n                ICommand command = history.Pop();\n                command.Undo();\n            }\n        }\n    }\n\n    public static class CommandDemo\n    {\n        public static void Run()\n        {\n            TextEditor editor = new TextEditor();\n            CommandHistory history = new CommandHistory();\n\n            history.Run(new AppendCommand(editor, \"Привет\"));\n            history.Run(new AppendCommand(editor, \", мир\"));\n            Console.WriteLine(\"Текст: \" + editor.Text);\n\n            history.UndoLast();\n            Console.WriteLine(\"После отмены: \" + editor.Text);\n        }\n    }\n}\n", "iterator": "using System;\n\nnamespace PatternsDemo.IteratorSample\n{\n    // Iterator\n    public interface IIterator\n    {\n        bool HasNext();\n        string Next();\n    }\n\n    // Aggregate\n    public interface IAggregate\n    {\n        IIterator CreateIterator();\n        IIterator CreateReverseIterator();\n    }\n\n    // ConcreteAggregate: внутреннее устройство (массив) спрятано\n    public class NameCollection : IAggregate\n    {\n        private string[] items;\n\n        public NameCollection(string[] items)\n        {\n            this.items = items;\n        }\n\n        public int Count { get { return items.Length; } }\n\n        public string GetAt(int index) { return items[index]; }\n\n        public IIterator CreateIterator() { return new ForwardIterator(this); }\n\n        public IIterator CreateReverseIterator() { return new ReverseIterator(this); }\n    }\n\n    // ConcreteIterator: обход слева направо\n    public class ForwardIterator : IIterator\n    {\n        private NameCollection collection;\n        private int index = 0;\n\n        public ForwardIterator(NameCollection collection) { this.collection = collection; }\n\n        public bool HasNext() { return index < collection.Count; }\n\n        public string Next()\n        {\n            string value = collection.GetAt(index);\n            index++;\n            return value;\n        }\n    }\n\n    // ConcreteIterator: обход справа налево\n    public class ReverseIterator : IIterator\n    {\n        private NameCollection collection;\n        private int index;\n\n        public ReverseIterator(NameCollection collection)\n        {\n            this.collection = collection;\n            index = collection.Count - 1;\n        }\n\n        public bool HasNext() { return index >= 0; }\n\n        public string Next()\n        {\n            string value = collection.GetAt(index);\n            index--;\n            return value;\n        }\n    }\n\n    public static class IteratorDemo\n    {\n        public static void Run()\n        {\n            NameCollection names = new NameCollection(new string[] { \"Анна\", \"Борис\", \"Вера\" });\n\n            IIterator forward = names.CreateIterator();\n            while (forward.HasNext())\n            {\n                Console.Write(forward.Next() + \" \");\n            }\n            Console.WriteLine();\n\n            IIterator reverse = names.CreateReverseIterator();\n            while (reverse.HasNext())\n            {\n                Console.Write(reverse.Next() + \" \");\n            }\n            Console.WriteLine();\n        }\n    }\n}\n", "memento": "using System;\nusing System.Collections.Generic;\n\nnamespace PatternsDemo.MementoSample\n{\n    // Memento: хранит снимок состояния, наружу ничего лишнего не показывает\n    public class EditorMemento\n    {\n        private string text;\n\n        public EditorMemento(string text) { this.text = text; }\n\n        public string GetText() { return text; }\n    }\n\n    // Originator: создаёт снимок и умеет восстановиться из него\n    public class Editor\n    {\n        private string text = \"\";\n\n        public void Type(string s) { text += s; }\n\n        public string GetText() { return text; }\n\n        public EditorMemento Save() { return new EditorMemento(text); }\n\n        public void Restore(EditorMemento memento) { text = memento.GetText(); }\n    }\n\n    // Caretaker: хранит снимки, но не заглядывает внутрь\n    public class History\n    {\n        private Stack<EditorMemento> snapshots = new Stack<EditorMemento>();\n\n        public void Push(EditorMemento m) { snapshots.Push(m); }\n\n        public EditorMemento Pop() { return snapshots.Pop(); }\n\n        public int Count { get { return snapshots.Count; } }\n    }\n\n    public static class MementoDemo\n    {\n        public static void Run()\n        {\n            Editor editor = new Editor();\n            History history = new History();\n\n            editor.Type(\"Первая строка. \");\n            history.Push(editor.Save());\n\n            editor.Type(\"Вторая строка. \");\n            history.Push(editor.Save());\n\n            editor.Type(\"Лишнее...\");\n            Console.WriteLine(\"Сейчас: \" + editor.GetText());\n\n            editor.Restore(history.Pop());\n            Console.WriteLine(\"Откат 1: \" + editor.GetText());\n\n            editor.Restore(history.Pop());\n            Console.WriteLine(\"Откат 2: \" + editor.GetText());\n        }\n    }\n}\n", "mediator": "using System;\n\nnamespace PatternsDemo.MediatorSample\n{\n    // Mediator\n    public interface IMediator\n    {\n        void Notify(Component sender, string eventName);\n    }\n\n    // Colleague: знает только посредника, но не других коллег\n    public abstract class Component\n    {\n        protected IMediator mediator;\n\n        public void SetMediator(IMediator mediator) { this.mediator = mediator; }\n    }\n\n    public class TextBoxControl : Component\n    {\n        public string Text = \"\";\n\n        public void TypeText(string text)\n        {\n            Text = text;\n            mediator.Notify(this, \"changed\");\n        }\n    }\n\n    public class ButtonControl : Component\n    {\n        public bool Enabled = false;\n\n        public void Click()\n        {\n            if (Enabled) mediator.Notify(this, \"click\");\n            else Console.WriteLine(\"Кнопка неактивна\");\n        }\n    }\n\n    // ConcreteMediator: вся логика взаимодействия - здесь\n    public class LoginDialog : IMediator\n    {\n        private TextBoxControl textBox = new TextBoxControl();\n        private ButtonControl button = new ButtonControl();\n\n        public LoginDialog()\n        {\n            textBox.SetMediator(this);\n            button.SetMediator(this);\n        }\n\n        public TextBoxControl TextBox { get { return textBox; } }\n\n        public ButtonControl Button { get { return button; } }\n\n        public void Notify(Component sender, string eventName)\n        {\n            if (sender == textBox && eventName == \"changed\")\n            {\n                button.Enabled = textBox.Text.Length > 0;\n                Console.WriteLine(\"Поле изменилось, кнопка активна: \" + button.Enabled);\n            }\n            if (sender == button && eventName == \"click\")\n            {\n                Console.WriteLine(\"Вход выполнен, пользователь: \" + textBox.Text);\n            }\n        }\n    }\n\n    public static class MediatorDemo\n    {\n        public static void Run()\n        {\n            LoginDialog dialog = new LoginDialog();\n            dialog.Button.Click();\n            dialog.TextBox.TypeText(\"Ирина\");\n            dialog.Button.Click();\n        }\n    }\n}\n", "strategy": "using System;\n\nnamespace PatternsDemo.StrategySample\n{\n    // Strategy\n    public interface IDiscountStrategy\n    {\n        decimal Apply(decimal sum);\n    }\n\n    // ConcreteStrategy\n    public class NoDiscount : IDiscountStrategy\n    {\n        public decimal Apply(decimal sum) { return sum; }\n    }\n\n    public class PercentDiscount : IDiscountStrategy\n    {\n        private int percent;\n        public PercentDiscount(int percent) { this.percent = percent; }\n        public decimal Apply(decimal sum) { return sum - sum * percent / 100; }\n    }\n\n    public class FixedDiscount : IDiscountStrategy\n    {\n        private decimal amount;\n        public FixedDiscount(decimal amount) { this.amount = amount; }\n\n        public decimal Apply(decimal sum)\n        {\n            if (sum < amount) return 0;\n            return sum - amount;\n        }\n    }\n\n    // Context: делегирует расчёт стратегии\n    public class Cart\n    {\n        private IDiscountStrategy discount = new NoDiscount();\n\n        public void SetDiscount(IDiscountStrategy discount) { this.discount = discount; }\n\n        public decimal GetTotal(decimal sum) { return discount.Apply(sum); }\n    }\n\n    public static class StrategyDemo\n    {\n        public static void Run()\n        {\n            Cart cart = new Cart();\n            Console.WriteLine(\"Без скидки: \" + cart.GetTotal(1000));\n\n            cart.SetDiscount(new PercentDiscount(10));\n            Console.WriteLine(\"Скидка 10%: \" + cart.GetTotal(1000));\n\n            cart.SetDiscount(new FixedDiscount(300));\n            Console.WriteLine(\"Скидка 300: \" + cart.GetTotal(1000));\n        }\n    }\n}\n"};
+/* ====== ТЕОРИЯ ====== */
+var CATS = {creational:'Порождающие', structural:'Структурные', behavioral:'Поведенческие'};
+var CH = {creational:'гл. 3', structural:'гл. 4', behavioral:'гл. 5'};
+var DISTRICT_ICON = {creational:'🏭', structural:'🏛️', behavioral:'🎛️'};
+
+var P = [
+{id:'simpleFactory', ru:'Простая фабрика', en:'Simple Factory', cat:'creational', ic:'🏭',
+ short:'выносит выбор класса и вызов new в один статический метод',
+ intent:'Выносит выбор конкретного класса и его создание в одно место (обычно статический метод), чтобы клиентский код работал только с интерфейсом продукта и ничего не знал о конкретных классах.',
+ note:'В каталоге книги GoF этого паттерна нет — это распространённая идиома. Её полезно знать как отправную точку перед Фабричным методом и Абстрактной фабрикой из главы 3.',
+ when:['Клиент не должен знать, какие конкретные классы существуют.','Какой класс создавать, зависит от параметра: строки, перечисления, настройки.','Нужно собрать все new для семейства однотипных объектов в одном месте.','Набор продуктов небольшой и меняется редко.'],
+ uml:' Client ───► ShapeFactory.Create(type) ───► «interface» IShape\n                                                      ▲\n                                           ┌──────────┴──────────┐\n                                         Circle               Square',
+ roles:[['Product','Интерфейс (или абстрактный класс) создаваемых объектов — IShape'],['ConcreteProduct','Конкретные классы: Circle, Square'],['Factory','Класс со статическим методом Create — единственное место, где написано new'],['Client','Просит фабрику создать объект и работает с ним через Product']],
+ how:'Клиент передаёт фабрике параметр (например, строку "circle"). Внутри фабрики стоит if или switch, который создаёт нужный объект и возвращает его под видом интерфейса. Клиент получает готовый объект и вызывает его методы.',
+ pros:['Код создания сосредоточен в одном месте.','Клиент зависит от интерфейса, а не от конкретных классов.','Очень простая реализация.'],
+ cons:['При добавлении продукта нужно менять код фабрики (нарушение принципа открытости/закрытости).','Фабрика с большим switch разрастается.','Не использует наследование, поэтому не подходит для расширения «изнутри» фреймворка.'],
+ book:'Как отдельный паттерн в книге отсутствует. Ближайшие по смыслу — Фабричный метод и Абстрактная фабрика (глава 3), где выбор создаваемого класса делегируется подклассам или объектам-фабрикам.',
+ life:'Кофемашина: нажали «латте» — получили напиток. Как он готовится, пользователь не знает и знать не должен.',
+ dotnet:'Encoding.GetEncoding("utf-8") по имени возвращает нужный объект кодировки; устаревший WebRequest.Create(url) возвращал разные классы запросов в зависимости от адреса.',
+ related:[{id:'factoryMethod',diff:'Простая фабрика — один метод с if/switch. Фабричный метод — наследование: подклассы сами решают, что создавать.'}]},
+
+{id:'factoryMethod', ru:'Фабричный метод', en:'Factory Method', cat:'creational', ic:'🏗️',
+ short:'делегирует подклассам решение о том, какой объект создавать',
+ intent:'Определяет интерфейс для создания объекта, но позволяет подклассам решить, экземпляр какого класса создавать. Класс делегирует создание объектов своим наследникам.',
+ when:['Класс заранее не знает, объекты каких классов ему придётся создавать.','Создаваемые объекты должны определяться подклассами.','Нужно, чтобы базовый класс описывал общий алгоритм, а выбор продукта оставлял наследникам (типично для фреймворков).','Есть параллельные иерархии: класс-создатель и класс-продукт.'],
+ uml:' Creator                              Product\n ├ FactoryMethod() : Product ·········►  ▲\n └ Operation() { p = FactoryMethod() }   │\n    ▲                                  ConcreteProduct\n ConcreteCreator\n └ FactoryMethod() { return new ConcreteProduct(); }',
+ roles:[['Product','Интерфейс объектов, которые создаёт фабричный метод'],['ConcreteProduct','Реализация продукта'],['Creator','Объявляет фабричный метод и использует его в своих алгоритмах'],['ConcreteCreator','Переопределяет фабричный метод и возвращает конкретный продукт']],
+ how:'В базовом классе есть метод-алгоритм (например, NewDocument), который вызывает абстрактный метод CreateDocument. Подкласс переопределяет CreateDocument и возвращает свой тип документа. Алгоритм в базовом классе остаётся неизменным.',
+ pros:['Базовый класс не привязан к конкретным продуктам.','Новые продукты добавляются новыми подклассами без правки старого кода.','Фабричный метод — удобная «точка расширения» для фреймворка.'],
+ cons:['Для каждого нового продукта может понадобиться новый подкласс создателя.','Усложняет иерархию классов.'],
+ book:'Пример из книги: каркас приложения с классами Application и Document. Приложение умеет открывать и создавать документы, но какой именно документ — известно только подклассу приложения, который переопределяет метод создания документа.',
+ life:'Логистика: класс «Логистика» планирует доставку, а наследники решают, что везти — грузовик (дороги) или судно (море).',
+ dotnet:'IEnumerable.GetEnumerator() — каждая коллекция сама решает, какой итератор создать; DbConnection.CreateCommand() создаёт команду, подходящую для конкретной СУБД.',
+ related:[{id:'simpleFactory',diff:'У Простой фабрики нет наследования: выбор через if/switch в одном месте.'},{id:'prototype',diff:'Прототип обходится без подклассов-создателей: объект создаётся копированием образца.'}]},
+
+{id:'prototype', ru:'Прототип', en:'Prototype', cat:'creational', ic:'🧬',
+ short:'создаёт новые объекты копированием готового образца',
+ intent:'Задаёт виды создаваемых объектов с помощью экземпляра-прототипа и создаёт новые объекты копированием этого прототипа.',
+ when:['Система не должна зависеть от того, как создаются и устроены её продукты.','Классы для создания определяются во время выполнения.','Создание объекта дорого, а копия существующего дешевле.','Экземпляры класса различаются небольшим числом состояний — проще держать набор готовых образцов, чем создавать каждый заново.'],
+ uml:' Client ──► Prototype                 ┌─ registry["rect"] ─┐\n              └ Clone()                  │  образцы (prototypes) │\n                 ▲                       └─────────────────────┘\n        ┌────────┴────────┐\n   ConcretePrototypeA   ConcretePrototypeB\n   └ Clone(): копия себя  └ Clone(): копия себя',
+ roles:[['Prototype','Объявляет операцию клонирования Clone()'],['ConcretePrototype','Реализует клонирование (решает: поверхностная или глубокая копия)'],['Client','Создаёт новый объект, обращаясь к образцу с просьбой клонировать себя'],['Prototype Manager','Необязательно: реестр образцов по ключам']],
+ how:'Заготавливается образец объекта и (опционально) кладётся в реестр. Когда нужен новый объект, у образца вызывается Clone() — получается независимая копия, которую можно менять, не затрагивая оригинал.',
+ pros:['Создание без привязки к конкретным классам.','Продукты можно добавлять и удалять во время выполнения.','Меньше подклассов, чем при фабриках.','Можно создавать сложные объекты с настроенным состоянием.'],
+ cons:['Трудно клонировать объекты с циклическими ссылками.','Нужно сознательно выбирать между поверхностной и глубокой копией: при поверхностной копии вложенные объекты разделяются между оригиналом и копией.'],
+ book:'Пример из книги: графический редактор нот. Инструмент создаёт нотные знаки, клонируя выбранный образец, — не нужен подкласс инструмента для каждого вида знака.',
+ life:'Деление клетки, копирование заполненного шаблона документа, размножение настроенного юнита в игре.',
+ dotnet:'object.MemberwiseClone() — поверхностное копирование; интерфейс ICloneable (его недостаток: не указывает, глубокая копия или нет).',
+ related:[{id:'factoryMethod',diff:'Фабричный метод создаёт через наследование (подклассы), Прототип — через копирование образца.'},{id:'memento',diff:'Хранитель тоже копирует состояние, но для отката объекта, а не для создания новых объектов.'}]},
+
+{id:'singleton', ru:'Одиночка', en:'Singleton', cat:'creational', ic:'☝️',
+ short:'гарантирует единственный экземпляр класса и глобальную точку доступа',
+ intent:'Гарантирует, что у класса есть только один экземпляр, и предоставляет глобальную точку доступа к нему.',
+ when:['Должен быть ровно один экземпляр класса (спулер печати, реестр, журнал, настройки), доступный клиентам из известного места.','Единственный экземпляр должен расширяться наследованием, и клиенты не должны замечать подмены.'],
+ uml:' Singleton\n ├ - static instance : Singleton\n ├ - Singleton()                  ← закрытый конструктор\n └ + static Instance : Singleton  ← точка доступа',
+ roles:[['Singleton','Закрытый конструктор + статическое поле + статический метод/свойство доступа (Instance)']],
+ how:'Конструктор закрыт, поэтому снаружи объект создать нельзя. Класс сам хранит единственный экземпляр в статическом поле и отдаёт его через статическое свойство Instance — создаёт при первом обращении (ленивая инициализация). В многопоточной программе создание защищают (lock или Lazy).',
+ pros:['Контроль над единственностью экземпляра.','Ленивая инициализация: объект создаётся только при необходимости.','Можно разрешить заданное число экземпляров.'],
+ cons:['По сути глобальное состояние: скрытые зависимости между частями программы.','Затрудняет модульное тестирование.','Нужна аккуратность с потоками.','Класс отвечает и за свою логику, и за контроль создания.'],
+ book:'Пример из книги: в системе должен быть один спулер печати, одна файловая система, один оконный менеджер.',
+ life:'Деканат факультета, президент страны, один диспетчер печати на офис.',
+ dotnet:'Lazy<T> — готовая ленивая безопасная инициализация. В приложениях с внедрением зависимостей вместо ручного Одиночки обычно регистрируют сервис со временем жизни Singleton (AddSingleton).',
+ related:[{id:'simpleFactory',diff:'Фабрика создаёт много объектов, Одиночка — ровно один.'}]},
+
+/* ---- структурные ---- */
+{id:'adapter', ru:'Адаптер', en:'Adapter', cat:'structural', ic:'🔌',
+ short:'приводит интерфейс существующего класса к нужному клиенту',
+ intent:'Преобразует интерфейс одного класса в другой интерфейс, который ожидают клиенты. Позволяет работать вместе классам с несовместимыми интерфейсами.',
+ when:['Нужно использовать существующий класс, но его интерфейс не подходит.','Подключается сторонняя библиотека, изменить которую нельзя.','Нужно создать повторно используемый класс, который будет взаимодействовать с заранее неизвестными классами.'],
+ uml:' Client ──► Target             Adaptee\n              └ Request()          └ SpecificRequest()\n                 ▲                      ▲\n              Adapter ─────────────────┘\n              └ Request() { adaptee.SpecificRequest(); }',
+ roles:[['Target','Интерфейс, который ожидает клиент'],['Client','Работает с объектами через Target'],['Adaptee','Существующий класс с «чужим» интерфейсом'],['Adapter','Реализует Target и внутри вызывает Adaptee']],
+ how:'Адаптер реализует нужный клиенту интерфейс и хранит ссылку на адаптируемый объект (композиция). Когда клиент вызывает метод Target, адаптер переводит вызов в один или несколько вызовов Adaptee, при необходимости преобразуя данные.',
+ pros:['Чужой код используется без изменений.','Преобразование интерфейса изолировано в одном классе.','Клиент ничего не знает об Adaptee.'],
+ cons:['Добавляется ещё один слой классов.','Если класс ваш собственный, иногда проще изменить его интерфейс напрямую.'],
+ book:'Пример из книги: графический редактор. Класс TextShape адаптирует уже существующий класс TextView к интерфейсу Shape, который ожидает редактор.',
+ life:'Переходник для розетки: вилка одного стандарта работает в розетке другого.',
+ dotnet:'StreamReader и StreamWriter приводят байтовый Stream к текстовому интерфейсу — их часто приводят как пример адаптера.',
+ related:[{id:'bridge',diff:'Адаптер делают, когда классы уже существуют и несовместимы. Мост проектируют заранее, чтобы абстракция и реализация развивались независимо.'},{id:'decorator',diff:'Адаптер меняет интерфейс, Декоратор сохраняет интерфейс и добавляет обязанности.'}]},
+
+{id:'bridge', ru:'Мост', en:'Bridge', cat:'structural', ic:'🌉',
+ short:'разделяет абстракцию и реализацию на две независимые иерархии',
+ intent:'Отделяет абстракцию от реализации так, чтобы их можно было изменять независимо друг от друга.',
+ when:['Нужно избежать постоянной привязки абстракции к реализации.','И абстракции, и реализации должны расширяться подклассами.','Изменение реализации не должно влиять на клиентов.','Иерархия «пухнет» от комбинаций (m × n классов).'],
+ uml:' Abstraction ◆───────► Implementor\n └ Operation()            └ OperationImp()\n    ▲                        ▲\n RefinedAbstraction     ConcreteImplementorA / B',
+ roles:[['Abstraction','Определяет интерфейс для клиента и хранит ссылку на Implementor'],['RefinedAbstraction','Расширяет абстракцию'],['Implementor','Интерфейс реализации (обычно проще, чем у абстракции)'],['ConcreteImplementor','Конкретная реализация']],
+ how:'Вместо одной иерархии из m×n классов делают две: иерархию абстракций (Circle, Square) и иерархию реализаций (VectorRenderer, RasterRenderer). Абстракция получает реализацию через конструктор и делегирует ей работу. Комбинировать можно любую пару.',
+ pros:['Абстракция и реализация меняются независимо.','Реализацию можно подменять во время работы.','Детали реализации скрыты от клиентов.','Нет «взрыва» подклассов.'],
+ cons:['Усложняется дизайн: больше интерфейсов и связей.','Нужно заранее увидеть два независимых направления изменений.'],
+ book:'Пример из книги: окна (Window) и их платформенные реализации (WindowImp для X Window или Presentation Manager). Виды окон (IconWindow, TransientWindow) не зависят от платформы.',
+ life:'Пульт управления и устройство: любой пульт (обычный, расширенный) работает с любым устройством (телевизор, радио).',
+ dotnet:'Провайдерная модель ADO.NET (DbConnection и реализации для разных СУБД) часто приводится как пример разделения абстракции и реализации.',
+ related:[{id:'adapter',diff:'Адаптер соединяет уже готовые несовместимые классы, Мост проектируется заранее.'},{id:'strategy',diff:'Структурно похожи (композиция), но Стратегия подменяет алгоритм, а Мост разделяет целые иерархии.'}]},
+
+{id:'composite', ru:'Компоновщик', en:'Composite', cat:'structural', ic:'🌳',
+ short:'строит дерево «часть–целое» и позволяет работать с узлами единообразно',
+ intent:'Компонует объекты в древовидные структуры для представления иерархий «часть–целое». Позволяет клиентам единообразно трактовать отдельные объекты и их композиции.',
+ when:['Нужно представить иерархию «часть–целое».','Клиенты должны игнорировать различие между отдельными объектами и группами объектов.'],
+ uml:' Component ◄────────────────────┐\n ├ Operation()                       │ children\n ├ Add / Remove (необязательно)      │\n    ▲                                │\n ┌──┴─────────┐             Composite ◆──┘\n Leaf        Composite       └ Operation(): для каждого ребёнка child.Operation()',
+ roles:[['Component','Общий интерфейс листьев и контейнеров'],['Leaf','Простой объект, у него нет детей'],['Composite','Хранит дочерние Component и делегирует им операции'],['Client','Работает со всеми через Component']],
+ how:'Лист выполняет операцию сам. Контейнер (Composite) хранит список дочерних компонентов и выполняет операцию, вызывая её у каждого ребёнка (рекурсивно), а затем объединяет результаты. Клиент не различает лист и контейнер.',
+ pros:['Единообразная работа с отдельными объектами и группами.','Новые виды компонентов добавляются легко.','Рекурсия упрощает клиентский код.'],
+ cons:['Трудно ограничить, какие компоненты можно положить в контейнер.','Общий интерфейс может быть слишком широким (нужен ли Add у листа?).'],
+ book:'Пример из книги: графические редакторы. Picture состоит из Line, Rectangle, Text и других Picture; операции вроде Draw одинаково работают и для простой фигуры, и для группы.',
+ life:'Файловая система: папки содержат файлы и другие папки; организационная структура компании.',
+ dotnet:'Control.Controls в WinForms, визуальное дерево WPF, XmlNode в XML DOM.',
+ related:[{id:'decorator',diff:'Декоратор оборачивает один объект и добавляет обязанности, Компоновщик хранит много детей и агрегирует результат.'},{id:'iterator',diff:'Итератор часто используют для обхода дерева Компоновщика.'}]},
+
+{id:'decorator', ru:'Декоратор', en:'Decorator', cat:'structural', ic:'🎁',
+ short:'динамически добавляет объекту обязанности, оборачивая его',
+ intent:'Динамически возлагает на объект дополнительные обязанности. Является гибкой альтернативой порождению подклассов для расширения функциональности.',
+ when:['Нужно добавлять обязанности отдельным объектам динамически и прозрачно для клиентов.','Обязанности должны быть отзываемыми.','Расширение наследованием непрактично: пришлось бы создавать подкласс на каждую комбинацию.'],
+ uml:' Component ◄──────────────┐\n    ▲                      │ inner\n ┌──┴──────────────┐       │\n ConcreteComponent Decorator ◆┘\n                   ▲\n          ConcreteDecoratorA / B\n          └ Operation(): inner.Operation() + добавленное поведение',
+ roles:[['Component','Общий интерфейс'],['ConcreteComponent','Исходный объект, который оборачивают'],['Decorator','Реализует Component и хранит ссылку на другой Component'],['ConcreteDecorator','Добавляет поведение до и/или после вызова обёрнутого объекта']],
+ how:'Декоратор реализует тот же интерфейс, что и оборачиваемый объект, хранит его и пересылает ему вызовы, добавляя своё поведение. Декораторы можно складывать «матрёшкой» в любом порядке.',
+ pros:['Комбинации поведения собираются во время выполнения.','Не нужно множество подклассов.','Каждый декоратор отвечает за одну обязанность.'],
+ cons:['Много мелких объектов.','Порядок оборачивания влияет на результат.','Объект-обёртка и исходный объект — разные объекты (проверка идентичности).'],
+ book:'Пример из книги: визуальный компонент TextView можно украсить декораторами BorderDecorator (рамка) и ScrollDecorator (прокрутка), сохранив интерфейс.',
+ life:'Одежда: свитер, куртка, плащ — слои на одном человеке, снимаются и надеваются по необходимости.',
+ dotnet:'BufferedStream, GZipStream и CryptoStream оборачивают другой Stream и сами являются Stream.',
+ related:[{id:'adapter',diff:'Адаптер меняет интерфейс, Декоратор интерфейс сохраняет.'},{id:'composite',diff:'У Декоратора один «ребёнок» и цель — добавить поведение; у Компоновщика много детей и цель — агрегация.'},{id:'strategy',diff:'Декоратор меняет «оболочку» объекта, Стратегия — его «внутренности».'}]},
+
+/* ---- поведенческие ---- */
+{id:'command', ru:'Команда', en:'Command', cat:'behavioral', ic:'📋',
+ short:'превращает запрос в объект: можно хранить, ставить в очередь, отменять',
+ intent:'Инкапсулирует запрос как объект, позволяя параметризовать клиентов разными запросами, ставить запросы в очередь, журналировать их и поддерживать отмену операций.',
+ when:['Нужно параметризовать объекты выполняемым действием (пункты меню, кнопки).','Запросы нужно ставить в очередь или выполнять в другое время.','Нужна отмена и повтор операций (Undo/Redo).','Нужны журнал изменений или макрокоманды.'],
+ uml:' Invoker ──► Command                Receiver\n              ├ Execute()               └ Action()\n              └ Undo()                     ▲\n                 ▲                         │\n          ConcreteCommand ◆────────────────┘\n          └ Execute(){ receiver.Action(); }',
+ roles:[['Command','Интерфейс выполнения операции (Execute, часто Undo)'],['ConcreteCommand','Связывает получателя с действием'],['Invoker','Просит команду выполнить запрос (кнопка, меню, история)'],['Receiver','Знает, как выполнить работу'],['Client','Создаёт команду и задаёт получателя']],
+ how:'Каждое действие оформляется классом с методами Execute и Undo. Инициатор (кнопка, история) хранит команду и вызывает Execute, не зная деталей. Выполненные команды складывают в стек — для отмены достаточно вызвать Undo у последней.',
+ pros:['Разделяет того, кто вызывает действие, и того, кто его выполняет.','Легко добавить Undo/Redo и макрокоманды.','Новые команды добавляются без изменения существующего кода.'],
+ cons:['Много мелких классов.','Для Undo команде нужно хранить достаточно данных для отката.'],
+ book:'Пример из книги: меню приложения. Каждому пункту соответствует команда (OpenCommand, PasteCommand и т. д.); есть макрокоманды и откат.',
+ life:'Заказ в ресторане: официант (инициатор) относит бумажку-заказ (команда) повару (получатель).',
+ dotnet:'Интерфейс ICommand в WPF и MAUI: кнопка вызывает Execute, не зная, что делает команда.',
+ related:[{id:'strategy',diff:'Команда — это запрос с получателем, который можно отложить и отменить; Стратегия — взаимозаменяемый алгоритм.'},{id:'memento',diff:'Для Undo команда может хранить снимок состояния (Хранитель).'}]},
+
+{id:'iterator', ru:'Итератор', en:'Iterator', cat:'behavioral', ic:'🔁',
+ short:'последовательно обходит элементы коллекции, не раскрывая её устройства',
+ intent:'Предоставляет способ последовательного доступа ко всем элементам составного объекта, не раскрывая его внутреннего представления.',
+ when:['Нужен доступ к содержимому коллекции без раскрытия её внутренней структуры.','Требуется несколько одновременных обходов одной коллекции.','Нужен единый интерфейс обхода разных структур (полиморфная итерация).'],
+ uml:' Aggregate                Iterator\n └ CreateIterator() ·····► ├ HasNext()\n    ▲                       └ Next()\n ConcreteAggregate              ▲\n └ CreateIterator()      ConcreteIterator (помнит позицию)\n   { return new ConcreteIterator(this); }',
+ roles:[['Iterator','Интерфейс обхода: HasNext/Next (в книге: First, Next, IsDone, CurrentItem)'],['ConcreteIterator','Реализует обход и помнит текущую позицию'],['Aggregate','Интерфейс создания итератора'],['ConcreteAggregate','Коллекция, создаёт итератор нужного типа']],
+ how:'Обход выносится в отдельный объект. Коллекция умеет создать итератор, а итератор хранит текущую позицию и знает, как двигаться по коллекции. Для разных способов обхода (вперёд, назад) создают разные итераторы.',
+ pros:['Разные способы обхода.','Интерфейс коллекции не раздувается методами обхода.','Несколько обходов одновременно: у каждого своя позиция.'],
+ cons:['Для простых коллекций избыточен.','Если коллекцию менять во время обхода, итератор может «сломаться».'],
+ book:'Пример из книги: класс List и итератор ListIterator; обход разных структур единым интерфейсом.',
+ life:'Пульт переключения каналов: «следующий», «предыдущий» — без знания, как каналы хранятся.',
+ dotnet:'IEnumerable и IEnumerator, цикл foreach, оператор yield return.',
+ related:[{id:'composite',diff:'Итератор часто используется для обхода дерева Компоновщика.'}]},
+
+{id:'memento', ru:'Хранитель', en:'Memento', cat:'behavioral', ic:'💾',
+ short:'сохраняет снимок состояния объекта, не нарушая его инкапсуляцию',
+ intent:'Не нарушая инкапсуляции, фиксирует и выносит за пределы объекта его внутреннее состояние, чтобы позднее объект можно было восстановить в этом состоянии.',
+ when:['Нужно сохранить моментальный снимок состояния объекта, чтобы потом его восстановить.','Прямой интерфейс получения состояния раскрыл бы детали реализации и нарушил инкапсуляцию.'],
+ uml:' Originator ──creates──► Memento\n ├ Save() : Memento           └ (state)\n └ Restore(Memento)                 ▲\n                              Caretaker ◆ хранит Memento,\n                              не заглядывая внутрь',
+ roles:[['Memento','Хранит состояние Originator'],['Originator','Создаёт снимок и восстанавливается из него'],['Caretaker','Хранит снимки (стек, список), но не меняет и не читает их содержимое']],
+ how:'Объект (Originator) умеет упаковать своё состояние в объект-хранитель. Смотритель (Caretaker) складывает хранители в стек. Для отката смотритель отдаёт нужный снимок, а Originator сам из него восстанавливает состояние.',
+ pros:['Сохраняются границы инкапсуляции.','Originator не хранит историю версий — это забота смотрителя.'],
+ cons:['Много памяти, если снимки большие или частые.','Смотритель не знает размер снимков.','В некоторых языках трудно гарантировать, что снимок открыт только Originator.'],
+ book:'Пример из книги: решатель ограничений в графическом редакторе. Перед перемещением объекта сохраняется снимок состояния решателя, чтобы можно было вернуться назад.',
+ life:'Сохранение в игре, точка восстановления системы.',
+ dotnet:'Единого типа нет — снимки пишут вручную; для глубоких снимков иногда используют сериализацию.',
+ related:[{id:'command',diff:'Команда хранит действие (и, возможно, как его отменить), Хранитель — состояние.'},{id:'prototype',diff:'Прототип копирует объект для создания новых, Хранитель — для отката.'}]},
+
+{id:'mediator', ru:'Посредник', en:'Mediator', cat:'behavioral', ic:'🧑‍✈️',
+ short:'централизует взаимодействие объектов, чтобы они не знали друг о друге',
+ intent:'Определяет объект, инкапсулирующий способ взаимодействия набора объектов. Обеспечивает слабую связанность: объекты не ссылаются друг на друга явно, и можно независимо менять их взаимодействие.',
+ when:['Есть набор объектов со сложными связями («спагетти»).','Повторное использование объекта затруднено, потому что он связан со многими другими.','Поведение, распределённое между классами, должно настраиваться без множества подклассов.'],
+ uml:' Colleague1 ──┐             Mediator\n Colleague2 ──┼──► └ Notify(sender, event)\n Colleague3 ──┘            ▲\n                     ConcreteMediator\n                     └ знает всех коллег и координирует их',
+ roles:[['Mediator','Интерфейс для общения с коллегами'],['ConcreteMediator','Реализует взаимодействие, знает всех коллег'],['Colleague','Знает только посредника и сообщает ему о событиях']],
+ how:'Коллеги не обращаются друг к другу напрямую. При событии (изменился текст, нажата кнопка) коллега сообщает посреднику, а тот решает, кого и как уведомить. Вся логика взаимодействия собрана в одном классе.',
+ pros:['Связи «многие ко многим» превращаются в «один ко многим».','Логика взаимодействия в одном месте.','Коллег проще переиспользовать.'],
+ cons:['Посредник может разрастись в «божественный объект» с огромной логикой.'],
+ book:'Пример из книги: диалоговое окно с классом FontDialogDirector, который координирует список, поле ввода и кнопки.',
+ life:'Диспетчер аэропорта: самолёты не общаются между собой, а запрашивают разрешения у диспетчера.',
+ dotnet:'Класс Form в WinForms нередко играет роль посредника между элементами управления; популярна библиотека MediatR.',
+ related:[{id:'command',diff:'Посредник координирует двустороннее взаимодействие коллег, Команда превращает запрос в объект.'}]},
+
+{id:'strategy', ru:'Стратегия', en:'Strategy', cat:'behavioral', ic:'♟️',
+ short:'делает алгоритмы взаимозаменяемыми, выделяя каждый в отдельный класс',
+ intent:'Определяет семейство алгоритмов, инкапсулирует каждый из них и делает их взаимозаменяемыми. Позволяет менять алгоритм независимо от клиентов, которые им пользуются.',
+ when:['Много родственных классов отличаются только поведением.','Нужны разные варианты алгоритма.','В классе много условных операторов, выбирающих поведение (if/switch).','Алгоритм использует данные, о которых клиент не должен знать.'],
+ uml:' Context ◆──────────► Strategy\n └ strategy                └ Algorithm()\n └ DoWork(){ strategy.Algorithm(); }   ▲\n                          ConcreteStrategyA / B / C',
+ roles:[['Strategy','Общий интерфейс алгоритмов'],['ConcreteStrategy','Конкретный алгоритм'],['Context','Хранит ссылку на стратегию и делегирует ей работу']],
+ how:'Контекст не содержит самого алгоритма — он держит ссылку на объект-стратегию и вызывает его метод. Стратегию можно передать в конструктор или заменить методом (SetStrategy) даже во время работы.',
+ pros:['Устраняет условные операторы выбора поведения.','Алгоритмы можно менять во время выполнения.','Алгоритмы изолированы и легко тестируются.'],
+ cons:['Клиент должен знать, чем стратегии отличаются.','Увеличивается число объектов.','Накладные расходы на передачу данных стратегии.'],
+ book:'Пример из книги: класс Composition разбивает текст на строки, а алгоритмы разбиения (простой, TeX-подобный, по массиву) оформлены классами-стратегиями.',
+ life:'Способ добраться до аэропорта: автобус, такси, велосипед — цель одна, способ меняется.',
+ dotnet:'IComparer<T> и делегат Comparison<T> в List<T>.Sort — алгоритм сравнения передаётся снаружи.',
+ related:[{id:'command',diff:'Команда — запрос с получателем (можно отложить и отменить), Стратегия — сменный алгоритм.'},{id:'bridge',diff:'Мост разделяет целые иерархии, Стратегия подменяет один алгоритм.'},{id:'decorator',diff:'Декоратор меняет «оболочку», Стратегия — «внутренности».'}]}
+];
+
+var CONFUSE = {
+ simpleFactory:['factoryMethod','prototype','singleton'], factoryMethod:['simpleFactory','prototype','strategy'],
+ prototype:['factoryMethod','memento','simpleFactory'], singleton:['simpleFactory','mediator','factoryMethod'],
+ adapter:['bridge','decorator','composite'], bridge:['adapter','strategy','decorator'],
+ composite:['decorator','iterator','adapter'], decorator:['composite','adapter','strategy'],
+ command:['strategy','memento','mediator'], iterator:['composite','strategy','command'],
+ memento:['command','prototype','mediator'], mediator:['command','strategy','adapter'],
+ strategy:['command','bridge','decorator']
+};
+
+/* ====== СИТУАЦИИ: какой паттерн? ====== */
+var SCEN = [
+{id:'simpleFactory', t:'В интернет-магазине способ оплаты нужно создавать по строке из формы («card», «paypal», «cash»). Клиентский код не должен содержать new для конкретных классов, а выбор делается в одном статическом методе.', w:'Один статический метод создаёт объект по параметру и возвращает интерфейс — это Простая фабрика.'},
+{id:'simpleFactory', t:'Метод ReportFactory.Create(string format) возвращает PdfReport, ExcelReport или HtmlReport в зависимости от строки. Наследников у фабрики нет, всё решается одним switch.', w:'Нет иерархии создателей, выбор делает switch в одном месте — это Простая фабрика, а не Фабричный метод.'},
+{id:'simpleFactory', t:'В игре врагов создают по значению перечисления EnemyType: Goblin, Orc, Dragon. Все они реализуют IEnemy. Нужно собрать создание в одном классе, расширять иерархию создателей не планируется.', w:'Централизованное создание по параметру без наследования — Простая фабрика.'},
+
+{id:'factoryMethod', t:'Базовый класс EditorApp содержит алгоритм «создать документ → открыть → показать». Какой именно документ создавать, должны решать подклассы TextApp и DrawingApp.', w:'Общий алгоритм в базовом классе, а создание продукта переопределяют подклассы — это Фабричный метод.'},
+{id:'factoryMethod', t:'Фреймворк логистики: класс Logistics планирует доставку и вызывает виртуальный метод CreateTransport(). RoadLogistics возвращает Truck, а SeaLogistics — Ship.', w:'Метод создания объявлен в базовом классе, реализуется в наследниках — Фабричный метод.'},
+{id:'factoryMethod', t:'Класс Parser читает файл и использует объект-читатель, но тип читателя (CsvReader или JsonReader) определяют наследники Parser, переопределяя защищённый метод CreateReader().', w:'Подкласс решает, какой объект создавать, через переопределяемый метод — Фабричный метод.'},
+
+{id:'prototype', t:'В редакторе схем пользователь настроил фигуру со стилем и размерами. По щелчку нужно создавать новые копии этой фигуры, не зная её конкретного класса.', w:'Новые объекты создаются копированием готового образца — Прототип.'},
+{id:'prototype', t:'Создание игрового юнита «Солдат» требует тяжёлой загрузки текстур и расчётов. Нужно быстро появлять сотни одинаковых солдат, копируя уже созданного.', w:'Создание дорогое, копия дешевле — типичная ситуация для Прототипа.'},
+{id:'prototype', t:'Приложение хранит реестр образцов документов (счёт, акт, договор). При выборе образца создаётся его копия, которую пользователь потом редактирует.', w:'Реестр образцов и клонирование — Прототип с менеджером прототипов.'},
+
+{id:'singleton', t:'В приложении нужен единственный объект настроек, доступный из любого модуля; создание второго экземпляра должно быть невозможным.', w:'Ровно один экземпляр и глобальная точка доступа — Одиночка.'},
+{id:'singleton', t:'Спулер печати: все программы отправляют задания в одну очередь. Несколько спулеров привели бы к конфликтам при доступе к принтеру.', w:'Спулер печати — классический пример из книги: нужен один экземпляр — Одиночка.'},
+{id:'singleton', t:'Класс Logger должен иметь ровно один экземпляр на процесс: конструктор закрыт, а доступ осуществляется через статическое свойство Logger.Instance.', w:'Закрытый конструктор, статическое поле и свойство Instance — признаки Одиночки.'},
+
+{id:'adapter', t:'Подключается сторонний класс LegacyPaymentGateway с методом MakePayment(double sum, string cur), а система ожидает интерфейс IPaymentService.Pay(Money amount). Менять чужой код нельзя.', w:'Нужно привести чужой интерфейс к ожидаемому, не изменяя чужой класс — Адаптер.'},
+{id:'adapter', t:'Из старой библиотеки данные возвращаются в формате XML, а компонент принимает только интерфейс IDataSource, работающий с JSON. Между ними вставляется класс-переходник.', w:'Переходник между несовместимыми интерфейсами — Адаптер.'},
+{id:'adapter', t:'Клиент использует интерфейс ITemperatureSensor.GetCelsius(), а в наличии устройство с методом ReadFahrenheit(). Пишется класс, который приводит одно к другому.', w:'Класс реализует нужный интерфейс и вызывает «чужой» метод — Адаптер.'},
+
+{id:'bridge', t:'Фигуры (круг, квадрат) нужно рисовать и векторно, и растрово. Не хочется создавать классы VectorCircle, RasterCircle, VectorSquare… Фигуры и способы отрисовки должны развиваться независимо.', w:'Две независимые иерархии (фигуры и способы рисования), связанные ссылкой — Мост.'},
+{id:'bridge', t:'Пульт (обычный, расширенный) управляет устройствами (телевизор, радио). Добавление нового пульта или устройства не должно требовать правок другой иерархии: пульт хранит ссылку на интерфейс устройства.', w:'Абстракция (пульт) держит ссылку на интерфейс реализации (устройство) — Мост.'},
+{id:'bridge', t:'В приложении для рассылок типы сообщений (срочное, обычное) и каналы доставки (email, SMS, push) комбинируются как угодно. Число классов растёт по формуле m × n.', w:'Комбинаторный взрыв классов из двух измерений изменений лечится Мостом.'},
+
+{id:'composite', t:'Файловый менеджер: папка содержит файлы и другие папки. Нужно единообразно посчитать общий размер и для файла, и для папки, и для вложенной структуры.', w:'Дерево «часть–целое» с одинаковым интерфейсом для листа и контейнера — Компоновщик.'},
+{id:'composite', t:'В графическом редакторе фигуры можно сгруппировать, а группу — снова поместить в группу. Операции Move и Draw должны работать одинаково для одной фигуры и для группы.', w:'Группа и фигура ведут себя одинаково, группа содержит другие элементы — Компоновщик.'},
+{id:'composite', t:'Меню приложения состоит из пунктов и подменю. Метод Show() вызывается одинаково и для пункта, и для подменю с вложенными пунктами.', w:'Вложенные структуры с единым интерфейсом — Компоновщик.'},
+
+{id:'decorator', t:'Поток данных нужно уметь оборачивать шифрованием, сжатием и журналированием в любых комбинациях во время выполнения, не создавая класс для каждой комбинации.', w:'Динамическое «наслаивание» обязанностей на объект с тем же интерфейсом — Декоратор.'},
+{id:'decorator', t:'К базовому кофе добавляются молоко, сироп, корица. Цена и описание считаются суммой по слоям. Отдельный класс на каждую комбинацию создавать не нужно.', w:'Добавки «оборачивают» напиток, сохраняя его интерфейс — Декоратор.'},
+{id:'decorator', t:'К визуальному компоненту TextView нужно добавить прокрутку и рамку, сохранив интерфейс, чтобы клиент не заметил разницы.', w:'Добавление обязанностей без изменения интерфейса — Декоратор (пример из книги).'},
+
+{id:'command', t:'В текстовом редакторе действия «ввести текст», «удалить», «вставить» должны быть объектами, чтобы хранить историю и реализовать Undo/Redo.', w:'Действие как объект с Execute и Undo — Команда.'},
+{id:'command', t:'Кнопка панели, пункт меню и горячая клавиша запускают одно и то же действие. Кнопка при этом ничего не знает о том, что именно запускает.', w:'Инициатор вызывает Execute, не зная деталей действия — Команда.'},
+{id:'command', t:'Задания на печать ставятся в очередь и выполняются позже в фоновом потоке; каждое задание — объект с методом Execute().', w:'Запрос как объект, который можно поставить в очередь — Команда.'},
+
+{id:'iterator', t:'Класс-коллекция должна позволять обходить свои элементы вперёд и назад, не раскрывая, хранятся ли они в массиве, списке или дереве.', w:'Обход вынесен в отдельные объекты, структура скрыта — Итератор.'},
+{id:'iterator', t:'Нужно одновременно иметь два независимых обхода одной и той же коллекции — у каждого свой текущий индекс.', w:'Позицию обхода хранит отдельный объект — Итератор.'},
+{id:'iterator', t:'Клиентский код обходит и список, и дерево одним и тем же циклом; для этого каждая структура умеет создавать объект последовательного доступа к своим элементам.', w:'Единый интерфейс обхода разных структур — Итератор.'},
+
+{id:'memento', t:'Редактор должен уметь откатывать документ к предыдущему состоянию, но внутренние поля документа нельзя делать публичными. Снимки хранит отдельный объект-«хранитель».', w:'Снимок состояния без нарушения инкапсуляции — Хранитель.'},
+{id:'memento', t:'В игре есть слоты сохранения: состояние героя записывается в объект-снимок, а менеджер сохранений хранит их, не зная содержимого.', w:'Смотритель хранит снимки, не заглядывая внутрь — Хранитель.'},
+{id:'memento', t:'Перед опасной операцией объект сохраняет копию своего внутреннего состояния, и при ошибке всё можно вернуть назад, не открывая поля наружу.', w:'Откат состояния с сохранением инкапсуляции — Хранитель.'},
+
+{id:'mediator', t:'В диалоговом окне список, поле ввода и кнопки зависят друг от друга: выбор в списке меняет поле, пустое поле блокирует кнопку. Компоненты не должны знать друг о друге, логикой управляет один объект.', w:'Один объект координирует взаимодействие компонентов — Посредник (пример из книги).'},
+{id:'mediator', t:'Чат-комната: пользователи отправляют сообщения не друг другу, а в комнату, которая рассылает их остальным участникам.', w:'Участники общаются только через центрального координатора — Посредник.'},
+{id:'mediator', t:'Диспетчер аэропорта: самолёты не общаются между собой, а запрашивают у диспетчера разрешение на посадку.', w:'Диспетчер централизует взаимодействие — Посредник.'},
+
+{id:'strategy', t:'Интернет-магазин считает скидку по-разному: процентная, фиксированная, по купону. Способ нужно менять во время работы, а if/switch в корзине убрать.', w:'Сменные алгоритмы вместо условных операторов — Стратегия.'},
+{id:'strategy', t:'Класс Sorter должен уметь сортировать разными алгоритмами (быстрая, пузырьковая, слиянием); алгоритм задаётся объектом, переданным в конструктор.', w:'Алгоритм — отдельный сменный объект — Стратегия.'},
+{id:'strategy', t:'Навигатор строит маршрут: пешком, на авто, на транспорте. Класс RoutePlanner делегирует построение сменному объекту-алгоритму.', w:'Контекст делегирует работу взаимозаменяемым алгоритмам — Стратегия.'}
+];
+
+/* ====== ДОПОЛНИ КОД (правильный ответ — первый) ====== */
+var FILL = [
+{id:'simpleFactory', ti:'Фабрика: создание объекта', code:'public static class ShapeFactory\n{\n    public static IShape Create(string type)\n    {\n        if (type == "circle") return new Circle();\n        if (type == "square") return new ___;\n        throw new ArgumentException("Неизвестная фигура");\n    }\n}', o:['Square()','IShape()','ShapeFactory()','Create()'], w:'Фабрика создаёт конкретный класс Square. Создать экземпляр интерфейса (IShape) нельзя.'},
+{id:'simpleFactory', ti:'Клиент использует фабрику', code:'// Create — статический метод\nIShape shape = ___.Create("circle");\nshape.Draw();', o:['ShapeFactory','IShape','Circle','new ShapeFactory()'], w:'Статический метод вызывается через имя класса: ShapeFactory.Create(...). Клиент получает интерфейс, а не конкретный класс.'},
+
+{id:'factoryMethod', ti:'Creator использует фабричный метод', code:'public abstract class EditorApp\n{\n    protected abstract Document CreateDocument();\n\n    public void NewDocument()\n    {\n        Document doc = ___;\n        doc.Open();\n    }\n}', o:['CreateDocument()','new Document()','new TextDocument()','base.CreateDocument()'], w:'Базовый класс вызывает абстрактный фабричный метод. Document абстрактный, а new TextDocument() привязал бы класс к одному продукту.'},
+{id:'factoryMethod', ti:'ConcreteCreator', code:'public class TextApp : EditorApp\n{\n    protected ___ Document CreateDocument()\n    {\n        return new TextDocument();\n    }\n}', o:['override','virtual','new','abstract'], w:'Подкласс переопределяет (override) абстрактный фабричный метод базового класса.'},
+
+{id:'prototype', ti:'Глубокое копирование', code:'public override Shape Clone()\n{\n    Rectangle copy = new Rectangle();\n    copy.Width = Width;\n    copy.Style = ___;   // нужна независимая копия\n    return copy;\n}', o:['new Style(Style.Color)','Style','null','this.Style'], w:'Присвоить Style значит разделить один объект между оригиналом и копией (поверхностная копия). Для независимости создаём новый Style.'},
+{id:'prototype', ti:'Создание по образцу', code:'// prototypes — словарь образцов\nShape s = prototypes["rect"].___;', o:['Clone()','ToString()','Equals(null)','GetType()'], w:'Новый объект создаётся клонированием образца — вызовом Clone().'},
+
+{id:'singleton', ti:'Закрытый конструктор', code:'public class Logger\n{\n    private static Logger instance;\n\n    ___ Logger() { }\n}', o:['private','public','static','abstract'], w:'Конструктор должен быть закрытым (private), иначе любой сможет создать новый экземпляр с помощью new.'},
+{id:'singleton', ti:'Ленивое создание', code:'public static Logger Instance\n{\n    get\n    {\n        if (instance == ___) instance = new Logger();\n        return instance;\n    }\n}', o:['null','0','this','Logger'], w:'Объект создаётся при первом обращении, пока поле instance равно null.'},
+
+{id:'adapter', ti:'Что реализует адаптер', code:'public class LabelPrinterAdapter : ___\n{\n    private OldLabelPrinter old;\n    public void Print(string text) { old.PrintLabel(text, 20); }\n}', o:['IPrinter','OldLabelPrinter','Exception','IDisposable'], w:'Адаптер реализует Target — интерфейс, который ждёт клиент (IPrinter). Класс OldLabelPrinter — Adaptee.'},
+{id:'adapter', ti:'Адаптер получает адаптируемый объект', code:'public LabelPrinterAdapter(___ old)\n{\n    this.old = old;\n}', o:['OldLabelPrinter','IPrinter','string','LabelPrinterAdapter'], w:'Адаптер принимает Adaptee (OldLabelPrinter) — тот самый «чужой» класс, который он адаптирует.'},
+
+{id:'bridge', ti:'Мост — ссылка на реализацию', code:'public abstract class Shape\n{\n    protected ___ renderer;\n\n    protected Shape(IRenderer renderer)\n    {\n        this.renderer = renderer;\n    }\n}', o:['IRenderer','VectorRenderer','Circle','Shape'], w:'Абстракция хранит ссылку на интерфейс реализации (Implementor) — так не привязываемся к конкретному рендереру.'},
+{id:'bridge', ti:'Конструктор уточнённой абстракции', code:'public class Circle : Shape\n{\n    public Circle(IRenderer r) : ___(r) { }\n    public override void Draw() { renderer.RenderCircle(5); }\n}', o:['base','this','super','Shape'], w:'В C# конструктор базового класса вызывается через base(...). super — это Java.'},
+
+{id:'composite', ti:'Контейнер обходит детей', code:'public class Picture : Graphic\n{\n    private List<Graphic> children = new List<Graphic>();\n\n    public override void Draw()\n    {\n        foreach (Graphic g in ___) g.Draw();\n    }\n}', o:['children','this','Graphic','g'], w:'Контейнер вызывает операцию у каждого дочернего компонента из списка children.'},
+{id:'composite', ti:'Тип детей', code:'public class Picture : Graphic\n{\n    private List<___> children = new List<___>();\n}', o:['Graphic','Line','Picture','object'], w:'Дети контейнера — это Component (Graphic): и листья, и другие контейнеры.'},
+
+{id:'decorator', ti:'База декоратора', code:'public abstract class SourceDecorator : IDataSource\n{\n    protected IDataSource inner;\n\n    protected SourceDecorator(IDataSource source)\n    {\n        inner = ___;\n    }\n}', o:['source','this','new MemorySource()','null'], w:'Декоратор запоминает переданный ему объект и будет пересылать ему вызовы.'},
+{id:'decorator', ti:'Добавленное поведение', code:'// в EncryptDecorator\npublic override void Write(string data)\n{\n    inner.Write(___);\n}', o:['Shift(data, 1)','data','inner','Read()'], w:'Шифрующий декоратор преобразует данные перед передачей вложенному объекту.'},
+
+{id:'command', ti:'Отмена команды', code:'public void Undo()\n{\n    editor.Text = editor.Text.Substring(0, editor.Text.Length - ___);\n}', o:['added.Length','added','1','editor.Text.Length'], w:'Чтобы отменить добавление, нужно отрезать ровно столько символов, сколько добавили: added.Length.'},
+{id:'command', ti:'Invoker запоминает историю', code:'public void Run(ICommand command)\n{\n    command.Execute();\n    history.___(command);\n}', o:['Push','Pop','Peek','Clear'], w:'Выполненную команду кладём в стек (Push), чтобы отменить последнюю, достаточно взять её из стека.'},
+
+{id:'iterator', ti:'Интерфейс итератора', code:'public interface IIterator\n{\n    bool HasNext();\n    ___ Next();\n}', o:['string','void','bool','IIterator'], w:'В нашей коллекции хранятся строки, поэтому Next возвращает следующий элемент — string.'},
+{id:'iterator', ti:'Коллекция создаёт итератор', code:'public IIterator CreateIterator()\n{\n    return new ___(this);\n}', o:['ForwardIterator','IIterator','NameCollection','string'], w:'Коллекция возвращает конкретный итератор (ConcreteIterator), передавая ему себя.'},
+
+{id:'memento', ti:'Создание снимка', code:'public EditorMemento Save()\n{\n    return new ___(text);\n}', o:['EditorMemento','Editor','string','History'], w:'Originator упаковывает своё состояние в объект Memento (EditorMemento).'},
+{id:'memento', ti:'Откат', code:'// history — стек снимков\neditor.Restore(history.___());', o:['Pop','Push','Clear','ToString'], w:'Для отката достаём последний сохранённый снимок из стека — Pop().'},
+
+{id:'mediator', ti:'Коллега знает только посредника', code:'public abstract class Component\n{\n    protected ___ mediator;\n}', o:['IMediator','LoginDialog','ButtonControl','Component'], w:'Коллега хранит ссылку на интерфейс посредника, а не на других коллег.'},
+{id:'mediator', ti:'Событие коллеги', code:'public void Click()\n{\n    mediator.___(this, "click");\n}', o:['Notify','Clone','Create','Dispose'], w:'Коллега сообщает посреднику о событии — Notify(sender, eventName).'},
+
+{id:'strategy', ti:'Контекст делегирует', code:'public class Cart\n{\n    private IDiscountStrategy discount;\n\n    public decimal GetTotal(decimal sum)\n    {\n        return ___.Apply(sum);\n    }\n}', o:['discount','IDiscountStrategy','this','new Cart()'], w:'Контекст вызывает метод у сохранённого объекта-стратегии (поле discount).'},
+{id:'strategy', ti:'Смена стратегии', code:'public void SetDiscount(IDiscountStrategy d)\n{\n    discount = ___;\n}', o:['d','this','null','d.Apply(0)'], w:'Новая стратегия сохраняется в поле контекста.'}
+];
+
+/* ====== НАЙДИ ОШИБКУ ====== */
+var BUG = [
+{id:'singleton', ti:'Одиночка', lines:['public class Settings','{','    private static Settings instance;','    public Settings() { }','    public static Settings Instance','    {','        get','        {','            if (instance == null) instance = new Settings();','            return instance;','        }','    }','}'], bad:3, w:'Конструктор открыт (public): любой код может написать new Settings() и получить второй экземпляр. Конструктор должен быть private.'},
+{id:'simpleFactory', ti:'Простая фабрика', lines:['public static class ShapeFactory','{','    public static Circle Create(string type)','    {','        if (type == "circle") return new Circle();','        if (type == "square") return new Square();','        throw new ArgumentException();','    }','}'], bad:2, w:'Фабрика должна возвращать интерфейс продукта (IShape), а не конкретный Circle: иначе вернуть Square невозможно, а клиент привязывается к конкретному классу.'},
+{id:'factoryMethod', ti:'Фабричный метод', lines:['public abstract class EditorApp','{','    protected abstract Document CreateDocument();','','    public void NewDocument()','    {','        Document doc = new TextDocument();','        doc.Open();','    }','}'], bad:6, w:'Базовый класс сам создаёт TextDocument и не использует фабричный метод CreateDocument(), поэтому подклассы ни на что не влияют.'},
+{id:'prototype', ti:'Прототип', lines:['public override Shape Clone()','{','    Rectangle copy = new Rectangle();','    copy.Width = Width;','    copy.Height = Height;','    copy.Style = Style;','    return copy;','}'], bad:5, w:'Style — ссылочный объект. Присваивание копирует только ссылку, поэтому оригинал и копия разделяют один Style (поверхностная копия). Нужен new Style(...).'},
+{id:'adapter', ti:'Адаптер', lines:['public class LabelPrinterAdapter','{','    private OldLabelPrinter old = new OldLabelPrinter();','    public void Print(string text)','    {','        old.PrintLabel(text, 20);','    }','}'], bad:0, w:'Адаптер не реализует интерфейс Target (IPrinter), поэтому клиент не может использовать его вместо IPrinter. Нужно: class LabelPrinterAdapter : IPrinter.'},
+{id:'bridge', ti:'Мост', lines:['public abstract class Shape','{','    protected IRenderer renderer;','    protected Shape()','    {','        renderer = new VectorRenderer();','    }','    public abstract void Draw();','}'], bad:5, w:'Абстракция сама создаёт конкретную реализацию и снова привязана к VectorRenderer — «моста» нет. Реализацию нужно передавать извне (через конструктор).'},
+{id:'composite', ti:'Компоновщик', lines:['public class Picture : Graphic','{','    private List<Graphic> children = new List<Graphic>();','    public void Add(Graphic g) { children.Add(g); }','    public override void Draw()','    {','        Console.WriteLine("Picture");','    }','}'], bad:6, w:'Draw контейнера не делегирует работу детям: дочерние элементы никогда не отрисуются. Нужен цикл foreach по children и вызов Draw у каждого.'},
+{id:'decorator', ti:'Декоратор', lines:['public abstract class SourceDecorator : IDataSource','{','    protected IDataSource inner;','    protected SourceDecorator(IDataSource source)','    {','        inner = new MemorySource();','    }','    public virtual void Write(string data) { inner.Write(data); }','}'], bad:5, w:'Декоратор игнорирует переданный объект и создаёт новый MemorySource. Он должен запомнить именно source — ту сущность, которую оборачивает.'},
+{id:'command', ti:'Команда', lines:['public class AppendCommand : ICommand','{','    public void Execute()','    {','        editor.Text += added;','    }','    public void Undo()','    {','        editor.Text = "";','    }','}'], bad:8, w:'Undo стирает весь текст, а должен убрать только добавленный фрагмент (Substring(0, Length - added.Length)). Иначе отмена одной команды ломает результат предыдущих.'},
+{id:'iterator', ti:'Итератор', lines:['public class ForwardIterator : IIterator','{','    private int index = 0;','    public bool HasNext() { return index < collection.Count; }','    public string Next()','    {','        return collection.GetAt(index);','    }','}'], bad:6, w:'Next не сдвигает индекс, поэтому цикл while (HasNext()) никогда не закончится. После чтения элемента нужно выполнить index++.'},
+{id:'memento', ti:'Хранитель', lines:['public class Editor','{','    private List<string> lines = new List<string>();','    public EditorMemento Save()','    {','        return new EditorMemento(lines);','    }','}'], bad:5, w:'Снимок хранит ссылку на тот же список lines, поэтому последующие изменения изменят и снимок. Нужно скопировать: new List<string>(lines).'},
+{id:'mediator', ti:'Посредник', lines:['public class ButtonControl : Component','{','    private TextBoxControl textBox;','    public bool Enabled = false;','    public void Click()','    {','        mediator.Notify(this, "click");','    }','}'], bad:2, w:'Коллега хранит ссылку на другого коллегу (TextBoxControl): связи вернулись. Коллега должен знать только посредника и общаться через Notify.'},
+{id:'strategy', ti:'Стратегия', lines:['public class Cart','{','    private IDiscountStrategy discount;','    public Cart()','    {','        discount = new PercentDiscount(10);','    }','    public decimal GetTotal(decimal sum) { return discount.Apply(sum); }','}'], bad:5, w:'Контекст жёстко создаёт конкретную стратегию PercentDiscount внутри и не позволяет подменять её. Стратегию нужно передавать снаружи (конструктор или SetDiscount).'}
+];
+
+/* ====== АРХИТЕКТОР: РОЛИ ====== */
+var ROLES = [
+{id:'simpleFactory', ti:'Кофейня', t:'Кофейня: интерфейс IDrink; класс Latte реализует IDrink; статический класс DrinkFactory с методом Create(string name) создаёт напиток; класс Cashier получает напиток от фабрики и пробивает чек.', pool:['IDrink','Latte','DrinkFactory','Cashier'], r:[['Product (интерфейс)',['IDrink']],['ConcreteProduct',['Latte']],['Factory (метод Create)',['DrinkFactory']],['Client',['Cashier']]]},
+{id:'factoryMethod', ti:'Логистика', t:'Логистика: абстрактный класс Logistics планирует доставку и вызывает CreateTransport(); RoadLogistics переопределяет этот метод; интерфейс ITransport; класс Truck реализует ITransport.', pool:['Logistics','RoadLogistics','ITransport','Truck','CreateTransport()'], r:[['Creator',['Logistics']],['ConcreteCreator',['RoadLogistics']],['Product',['ITransport']],['ConcreteProduct',['Truck']],['Фабричный метод',['CreateTransport()']]]},
+{id:'prototype', ti:'Редактор фигур', t:'Редактор фигур: абстрактный класс Shape с методом Clone(); класс Rectangle реализует Clone(); класс GraphicEditor копирует выбранный образец; класс ShapeRegistry хранит образцы по ключам.', pool:['Shape','Rectangle','GraphicEditor','ShapeRegistry'], r:[['Prototype',['Shape']],['ConcretePrototype',['Rectangle']],['Client',['GraphicEditor']],['Prototype Manager (необязательно)',['ShapeRegistry']]]},
+{id:'singleton', ti:'Логгер', t:'Логгер: класс Logger; его конструктор закрыт; в статическом поле instance хранится единственный экземпляр; снаружи получаем объект через статическое свойство Instance.', pool:['Logger','private-конструктор','свойство Instance','static-поле instance'], r:[['Singleton (класс)',['Logger']],['Запрещает new снаружи',['private-конструктор']],['Глобальная точка доступа',['свойство Instance']],['Хранит единственный объект',['static-поле instance']]]},
+{id:'adapter', ti:'Печать этикеток', t:'Печать: интерфейс IPrinter, который ждёт класс Report; готовый чужой класс OldLabelPrinter с методом PrintLabel(text, width); класс LabelPrinterAdapter реализует IPrinter и вызывает OldLabelPrinter.', pool:['IPrinter','OldLabelPrinter','LabelPrinterAdapter','Report'], r:[['Target',['IPrinter']],['Adaptee',['OldLabelPrinter']],['Adapter',['LabelPrinterAdapter']],['Client',['Report']]]},
+{id:'bridge', ti:'Фигуры и рендереры', t:'Графика: абстрактный класс Shape хранит ссылку на IRenderer; Circle расширяет Shape; интерфейс IRenderer объявляет RenderCircle; VectorRenderer реализует IRenderer.', pool:['Shape','Circle','IRenderer','VectorRenderer'], r:[['Abstraction',['Shape']],['RefinedAbstraction',['Circle']],['Implementor',['IRenderer']],['ConcreteImplementor',['VectorRenderer']]]},
+{id:'composite', ti:'Графический редактор', t:'Редактор: абстрактный класс Graphic с методом Draw(); класс Line — простая фигура; класс Picture хранит список Graphic; класс Editor рисует всё через Graphic.', pool:['Graphic','Line','Picture','Editor'], r:[['Component',['Graphic']],['Leaf',['Line']],['Composite',['Picture']],['Client',['Editor']]]},
+{id:'decorator', ti:'Источник данных', t:'Потоки: интерфейс IDataSource; класс MemorySource — исходный источник; абстрактный SourceDecorator реализует IDataSource и хранит другой IDataSource; EncryptDecorator добавляет шифрование.', pool:['IDataSource','MemorySource','SourceDecorator','EncryptDecorator'], r:[['Component',['IDataSource']],['ConcreteComponent',['MemorySource']],['Decorator',['SourceDecorator']],['ConcreteDecorator',['EncryptDecorator']]]},
+{id:'command', ti:'Текстовый редактор', t:'Редактор: интерфейс ICommand (Execute, Undo); AppendCommand реализует его; TextEditor хранит текст и выполняет изменение; CommandHistory хранит стек команд и запускает их.', pool:['ICommand','AppendCommand','TextEditor','CommandHistory'], r:[['Command',['ICommand']],['ConcreteCommand',['AppendCommand']],['Receiver',['TextEditor']],['Invoker',['CommandHistory']]]},
+{id:'iterator', ti:'Коллекция имён', t:'Коллекция: интерфейс IIterator (HasNext, Next); интерфейс IAggregate с методом CreateIterator(); NameCollection реализует IAggregate; ForwardIterator реализует IIterator и помнит индекс.', pool:['IIterator','ForwardIterator','IAggregate','NameCollection'], r:[['Iterator',['IIterator']],['ConcreteIterator',['ForwardIterator']],['Aggregate',['IAggregate']],['ConcreteAggregate',['NameCollection']]]},
+{id:'memento', ti:'Откат текста', t:'Редактор: класс Editor умеет сохранить и восстановить своё состояние; EditorMemento хранит снимок текста; History хранит стек снимков, но не читает их.', pool:['Editor','EditorMemento','History'], r:[['Originator',['Editor']],['Memento',['EditorMemento']],['Caretaker',['History']]]},
+{id:'mediator', ti:'Диалог входа', t:'Диалог: интерфейс IMediator с методом Notify; LoginDialog реализует IMediator и управляет элементами; абстрактный Component хранит ссылку на IMediator; ButtonControl наследует Component.', pool:['IMediator','LoginDialog','Component','ButtonControl'], r:[['Mediator',['IMediator']],['ConcreteMediator',['LoginDialog']],['Colleague',['Component']],['ConcreteColleague',['ButtonControl']]]},
+{id:'strategy', ti:'Скидки в корзине', t:'Магазин: интерфейс IDiscountStrategy; PercentDiscount реализует его; класс Cart хранит стратегию и делегирует ей расчёт; класс Program выбирает и подставляет стратегию.', pool:['IDiscountStrategy','PercentDiscount','Cart','Program'], r:[['Strategy',['IDiscountStrategy']],['ConcreteStrategy',['PercentDiscount']],['Context',['Cart']],['Client',['Program']]]}
+];
+
+/* ====== ЧЕМ ОТЛИЧАЮТСЯ ====== */
+var CMP = [
+{ids:['simpleFactory','factoryMethod'], q:'Главное отличие Простой фабрики от Фабричного метода?', o:['Простая фабрика — один метод с if/switch; в Фабричном методе подклассы переопределяют метод создания','Простая фабрика создаёт объекты копированием образца','Фабричный метод гарантирует единственный экземпляр','Различий нет, это одно и то же'], w:'В Фабричном методе используется наследование: создание делегировано подклассам. В Простой фабрике всё решает один метод с условием.'},
+{ids:['adapter','bridge'], q:'Чем Адаптер отличается от Моста?', o:['Адаптер подгоняет уже существующие несовместимые классы; Мост проектируют заранее, чтобы абстракция и реализация менялись независимо','Мост меняет интерфейс одного класса, а Адаптер — нет','Адаптер хранит дерево объектов','Мост нужен только для работы с файлами'], w:'Адаптер — исправление несовместимости постфактум, Мост — осознанное разделение двух иерархий на этапе проектирования.'},
+{ids:['decorator','composite'], q:'Чем Декоратор отличается от Компоновщика?', o:['Декоратор оборачивает один объект и добавляет обязанности; Компоновщик хранит много детей и работает с ними как с одним','Декоратор хранит список детей, Компоновщик — одного','Они отличаются только названием','Компоновщик нужен для создания объектов'], w:'Структуры похожи (рекурсивная композиция), но цели разные: добавление поведения и агрегирование «часть–целое».'},
+{ids:['strategy','command'], q:'Чем Стратегия отличается от Команды?', o:['Стратегия — сменный алгоритм; Команда — запрос как объект, который можно отложить, поставить в очередь и отменить','Стратегия умеет Undo, Команда — нет','Команда выбирает алгоритм сортировки','Это синонимы'], w:'Стратегия отвечает на вопрос «как делать» (разные способы), Команда — «что сделать и кому» (запрос как объект).'},
+{ids:['command','memento'], q:'Как связаны Команда и Хранитель в задаче Undo?', o:['Команда может хранить снимок состояния (Хранитель) для отката','Хранитель выполняет действия, а Команда хранит снимки','Они не могут использоваться вместе','Хранитель всегда заменяет Команду'], w:'Для отмены команда либо умеет откатить действие обратной операцией, либо запоминает снимок состояния (Хранитель).'},
+{ids:['prototype','factoryMethod'], q:'Чем Прототип отличается от Фабричного метода?', o:['Прототип создаёт копированием образца, а Фабричный метод — через переопределяемый метод в подклассах','Прототип требует много подклассов-создателей','Фабричный метод клонирует объекты','Прототип нужен только для синглтонов'], w:'Прототип обходится без параллельной иерархии создателей: новые объекты получаются клонированием образцов.'},
+{ids:['singleton'], q:'Чем Одиночка лучше обычного статического класса?', o:['Это полноценный объект: может реализовывать интерфейсы, наследоваться и создаваться лениво','Он быстрее работает','Он не требует закрытого конструктора','Он позволяет иметь много экземпляров'], w:'Статический класс не может реализовать интерфейс и участвовать в полиморфизме, а экземпляр Одиночки — обычный объект.'},
+{ids:['iterator','composite'], q:'Как Итератор связан с Компоновщиком?', o:['Итератор часто используют для обхода дерева Компоновщика','Итератор создаёт дерево Компоновщика','Компоновщик заменяет Итератор','Они взаимоисключают друг друга'], w:'Дерево Компоновщика обходят итератором, чтобы клиент не зависел от структуры дерева.'},
+{ids:['decorator','adapter'], q:'Что происходит с интерфейсом объекта у Адаптера и у Декоратора?', o:['Адаптер меняет интерфейс, Декоратор сохраняет его','Адаптер сохраняет интерфейс, Декоратор меняет','Оба сохраняют','Оба меняют'], w:'Адаптер преобразует интерфейс в другой, а Декоратор добавляет поведение, оставляя интерфейс прежним.'},
+{ids:['mediator'], q:'Какую проблему решает Посредник?', o:['Запутанные связи «многие ко многим» между объектами','Необходимость иметь единственный экземпляр','Дорогое создание объектов','Обход коллекции'], w:'Посредник превращает сложные связи между коллегами в связи каждого коллеги только с посредником.'},
+{ids:['bridge','strategy'], q:'Структурно Мост и Стратегия похожи. В чём разница?', o:['Стратегия подменяет алгоритм, Мост разделяет две целые иерархии (абстракцию и реализацию)','Мост — поведенческий паттерн, Стратегия — порождающий','Стратегия создаёт объекты','Различий нет'], w:'Обе схемы используют композицию, но задачи разные: сменный алгоритм против независимого развития двух иерархий.'},
+{ids:['decorator'], q:'Когда Декоратор предпочтительнее наследования?', o:['Когда нужны комбинации обязанностей во время выполнения без множества подклассов','Когда нужно ровно один экземпляр','Когда нужно создавать объекты по строке','Когда нужно хранить историю'], w:'Наследование статично и ведёт к «взрыву» подклассов, а декораторы комбинируются динамически.'}
+];
+
+/* ====== ПРАКТИКУМ: напиши код ====== */
+var PX = [
+{id:'simpleFactory', ti:'Простая фабрика: животные',
+ p:'Нужно создавать животных по строке. Напишите: интерфейс IAnimal с методом Speak(), классы Dog и Cat, статический класс AnimalFactory с методом Create(string type), возвращающим нужный объект.',
+ st:'using System;\n\n// Напишите IAnimal, Dog, Cat и AnimalFactory\n',
+ hint:'Фабрика должна возвращать IAnimal, а не Dog или Cat. Неизвестный тип можно обработать через throw new ArgumentException(...).',
+ ch:[
+  {l:'Интерфейс IAnimal с методом Speak', re:/interface\s+IAnimal[\s\S]*?\bSpeak\s*\(/},
+  {l:'Dog реализует IAnimal', re:/class\s+Dog\s*:\s*IAnimal/},
+  {l:'Cat реализует IAnimal', re:/class\s+Cat\s*:\s*IAnimal/},
+  {l:'Статический метод Create(string ...) возвращает IAnimal', re:/static\s+IAnimal\s+Create\s*\(\s*string\s+\w+\s*\)/},
+  {l:'Фабрика создаёт и Dog, и Cat', re:[/new\s+Dog\s*\(\s*\)/,/new\s+Cat\s*\(\s*\)/]},
+  {l:'Бонус: неизвестный тип обрабатывается (throw или null)', re:/throw\s+new|return\s+null/, b:true}],
+ ref:'using System;\n\npublic interface IAnimal\n{\n    string Speak();\n}\n\npublic class Dog : IAnimal\n{\n    public string Speak() { return "Гав"; }\n}\n\npublic class Cat : IAnimal\n{\n    public string Speak() { return "Мяу"; }\n}\n\npublic static class AnimalFactory\n{\n    public static IAnimal Create(string type)\n    {\n        if (type == "dog") return new Dog();\n        if (type == "cat") return new Cat();\n        throw new ArgumentException("Неизвестное животное");\n    }\n}\n'},
+
+{id:'factoryMethod', ti:'Фабричный метод: диалог и кнопка',
+ p:'Диалог отображается одинаково, но тип кнопки зависит от платформы. Напишите: интерфейс IButton с методом Paint(), абстрактный класс Dialog с абстрактным фабричным методом CreateButton() и методом Render(), который его вызывает; класс WindowsDialog (наследник) и класс WindowsButton.',
+ st:'using System;\n\n// IButton, WindowsButton, Dialog, WindowsDialog\n',
+ hint:'Render() в базовом классе вызывает CreateButton() и работает с результатом через IButton. WindowsDialog переопределяет (override) CreateButton().',
+ ch:[
+  {l:'Интерфейс IButton с методом Paint', re:/interface\s+IButton[\s\S]*?\bPaint\s*\(/},
+  {l:'Абстрактный класс Dialog', re:/abstract\s+class\s+Dialog\b/},
+  {l:'Фабричный метод CreateButton объявлен абстрактным и возвращает IButton', re:/abstract\s+IButton\s+CreateButton\s*\(\s*\)/},
+  {l:'Метод Render() вызывает CreateButton()', re:/void\s+Render\s*\(\s*\)\s*\{[\s\S]*?CreateButton\s*\(\s*\)/},
+  {l:'WindowsDialog наследует Dialog и переопределяет CreateButton', re:[/class\s+WindowsDialog\s*:\s*Dialog/,/override\s+IButton\s+CreateButton\s*\(\s*\)/]},
+  {l:'WindowsDialog возвращает new WindowsButton()', re:/new\s+WindowsButton\s*\(\s*\)/},
+  {l:'WindowsButton реализует IButton', re:/class\s+WindowsButton\s*:\s*IButton/}],
+ ref:'using System;\n\npublic interface IButton\n{\n    void Paint();\n}\n\npublic class WindowsButton : IButton\n{\n    public void Paint() { Console.WriteLine("Кнопка Windows"); }\n}\n\npublic abstract class Dialog\n{\n    protected abstract IButton CreateButton();\n\n    public void Render()\n    {\n        IButton button = CreateButton();\n        button.Paint();\n    }\n}\n\npublic class WindowsDialog : Dialog\n{\n    protected override IButton CreateButton()\n    {\n        return new WindowsButton();\n    }\n}\n'},
+
+{id:'prototype', ti:'Прототип: монстры',
+ p:'Нужно размножать готовых монстров копированием. Объявите в Monster абстрактный метод Clone() и напишите класс Orc : Monster, у которого Clone создаёт новый Orc и делает глубокую копию списка Items.',
+ st:'using System.Collections.Generic;\n\npublic abstract class Monster\n{\n    public string Name;\n    public List<string> Items = new List<string>();\n    // TODO: объявите Clone\n}\n\n// TODO: класс Orc : Monster\n',
+ hint:'Присваивание copy.Items = Items скопирует только ссылку. Нужен new List<string>(Items).',
+ ch:[
+  {l:'В Monster объявлен абстрактный метод Clone()', re:/abstract\s+Monster\s+Clone\s*\(\s*\)/},
+  {l:'Orc наследует Monster', re:/class\s+Orc\s*:\s*Monster/},
+  {l:'Orc.Clone() переопределён и создаёт new Orc()', re:/override\s+Monster\s+Clone\s*\(\s*\)[\s\S]*?new\s+Orc\s*\(\s*\)/},
+  {l:'Копируется поле Name', re:/\.Name\s*=\s*(this\.)?Name\s*;/},
+  {l:'Список Items копируется (глубокая копия), а не присваивается по ссылке', re:/new\s+List\s*<\s*string\s*>\s*\(\s*(this\.)?Items\s*\)|foreach\s*\([^)]*\bin\s+(this\.)?Items\s*\)/}],
+ ref:'using System.Collections.Generic;\n\npublic abstract class Monster\n{\n    public string Name;\n    public List<string> Items = new List<string>();\n    public abstract Monster Clone();\n}\n\npublic class Orc : Monster\n{\n    public override Monster Clone()\n    {\n        Orc copy = new Orc();\n        copy.Name = Name;\n        copy.Items = new List<string>(Items);\n        return copy;\n    }\n}\n'},
+
+{id:'singleton', ti:'Одиночка: настройки',
+ p:'Реализуйте класс Config как Одиночку: закрытый конструктор, статическое поле для экземпляра и статическое свойство (или метод) доступа Instance.',
+ st:'public class Config\n{\n    // TODO: реализуйте Одиночку\n}\n',
+ hint:'Три части: private-конструктор, private static поле типа Config и public static свойство Instance, которое при первом обращении создаёт объект.',
+ ch:[
+  {l:'Закрытый конструктор', re:/private\s+Config\s*\(\s*\)/},
+  {l:'Статическое поле для единственного экземпляра', re:/private\s+static\s+(readonly\s+|volatile\s+)?Config\s+\w+/},
+  {l:'Публичная статическая точка доступа Instance (или GetInstance)', re:/public\s+static\s+Config\s+(Instance|GetInstance)\b/},
+  {l:'Экземпляр создаётся внутри класса: new Config()', re:/new\s+Config\s*\(\s*\)/},
+  {l:'Бонус: потокобезопасность (lock или Lazy<Config>)', re:/lock\s*\(|Lazy\s*<\s*Config\s*>/, b:true}],
+ ref:'public class Config\n{\n    private static Config instance;\n    private static object sync = new object();\n\n    private Config() { }\n\n    public static Config Instance\n    {\n        get\n        {\n            lock (sync)\n            {\n                if (instance == null) instance = new Config();\n                return instance;\n            }\n        }\n    }\n}\n'},
+
+{id:'adapter', ti:'Адаптер: термометр',
+ p:'Клиент ждёт интерфейс ITemperatureSensor с методом GetCelsius(), а есть готовый класс OldThermometer с методом ReadFahrenheit(). Напишите ThermometerAdapter.',
+ st:'public interface ITemperatureSensor\n{\n    double GetCelsius();\n}\n\npublic class OldThermometer\n{\n    public double ReadFahrenheit() { return 98.6; }\n}\n\n// TODO: ThermometerAdapter\n',
+ hint:'Адаптер реализует ITemperatureSensor, хранит OldThermometer и считает градусы Цельсия по формуле (F − 32) × 5 / 9.',
+ ch:[
+  {l:'ThermometerAdapter реализует ITemperatureSensor', re:/class\s+ThermometerAdapter\s*:\s*ITemperatureSensor/},
+  {l:'Адаптер хранит OldThermometer (композиция)', re:/OldThermometer\s+\w+\s*(;|=)/},
+  {l:'Реализован метод public double GetCelsius()', re:/public\s+double\s+GetCelsius\s*\(\s*\)/},
+  {l:'Вызывается ReadFahrenheit() адаптируемого объекта', re:/\.ReadFahrenheit\s*\(\s*\)/},
+  {l:'Формула перевода: (F − 32) · 5 / 9', re:[/-\s*32/,/5(\.0+)?\s*\/\s*9(\.0+)?/]}],
+ ref:'public interface ITemperatureSensor\n{\n    double GetCelsius();\n}\n\npublic class OldThermometer\n{\n    public double ReadFahrenheit() { return 98.6; }\n}\n\npublic class ThermometerAdapter : ITemperatureSensor\n{\n    private OldThermometer thermometer;\n\n    public ThermometerAdapter(OldThermometer thermometer)\n    {\n        this.thermometer = thermometer;\n    }\n\n    public double GetCelsius()\n    {\n        return (thermometer.ReadFahrenheit() - 32) * 5 / 9;\n    }\n}\n'},
+
+{id:'bridge', ti:'Мост: фигуры и рендереры',
+ p:'Фигуры и способы отрисовки должны развиваться независимо. Напишите: интерфейс IRenderer с методом RenderCircle(int radius), класс VectorRenderer, абстрактный класс Shape (принимает IRenderer в конструкторе) и класс Circle : Shape.',
+ st:'using System;\n\n// IRenderer, VectorRenderer, Shape, Circle\n',
+ hint:'Shape хранит поле IRenderer и получает его через конструктор. Circle передаёт рендерер в base(...), а в Draw() вызывает renderer.RenderCircle(...).',
+ ch:[
+  {l:'Интерфейс IRenderer с методом RenderCircle(int ...)', re:/interface\s+IRenderer[\s\S]*?RenderCircle\s*\(\s*int\s+\w+\s*\)/},
+  {l:'VectorRenderer реализует IRenderer', re:/class\s+VectorRenderer\s*:\s*IRenderer/},
+  {l:'Shape — абстрактный класс с полем типа IRenderer', re:[/abstract\s+class\s+Shape/,/IRenderer\s+\w+\s*;/]},
+  {l:'Конструктор Shape принимает IRenderer', re:/Shape\s*\(\s*IRenderer\s+\w+\s*\)/},
+  {l:'Circle наследует Shape и передаёт рендерер в base(...)', re:[/class\s+Circle\s*:\s*Shape/,/:\s*base\s*\(/]},
+  {l:'Draw() делегирует рисование: вызывает RenderCircle(...)', re:/\.RenderCircle\s*\(/}],
+ ref:'using System;\n\npublic interface IRenderer\n{\n    void RenderCircle(int radius);\n}\n\npublic class VectorRenderer : IRenderer\n{\n    public void RenderCircle(int radius) { Console.WriteLine("Вектор, радиус " + radius); }\n}\n\npublic abstract class Shape\n{\n    protected IRenderer renderer;\n\n    protected Shape(IRenderer renderer)\n    {\n        this.renderer = renderer;\n    }\n\n    public abstract void Draw();\n}\n\npublic class Circle : Shape\n{\n    private int radius;\n\n    public Circle(IRenderer renderer, int radius) : base(renderer)\n    {\n        this.radius = radius;\n    }\n\n    public override void Draw() { renderer.RenderCircle(radius); }\n}\n'},
+
+{id:'composite', ti:'Компоновщик: файлы и папки',
+ p:'Напишите абстрактный класс FileNode с абстрактным методом int GetSize(), класс FileLeaf (файл с размером) и класс Folder, который хранит List<FileNode> и возвращает суммарный размер вложенных элементов.',
+ st:'using System.Collections.Generic;\n\n// FileNode, FileLeaf, Folder\n',
+ hint:'Folder.GetSize() в цикле foreach вызывает GetSize() у каждого ребёнка и суммирует результаты. Folder тоже наследует FileNode — поэтому папки можно класть в папки.',
+ ch:[
+  {l:'FileNode — абстрактный класс с abstract int GetSize()', re:[/abstract\s+class\s+FileNode/,/abstract\s+int\s+GetSize\s*\(\s*\)/]},
+  {l:'FileLeaf наследует FileNode и переопределяет GetSize', re:/class\s+FileLeaf\s*:\s*FileNode[\s\S]*?override\s+int\s+GetSize/},
+  {l:'Folder наследует FileNode', re:/class\s+Folder\s*:\s*FileNode/},
+  {l:'Folder хранит List<FileNode>', re:/List\s*<\s*FileNode\s*>/},
+  {l:'Есть метод Add(FileNode ...)', re:/void\s+Add\s*\(\s*FileNode\s+\w+\s*\)/},
+  {l:'GetSize папки обходит детей и вызывает у них GetSize()', re:/class\s+Folder[\s\S]*?foreach\s*\([^)]*\bin\s+\w+\s*\)[\s\S]*?\.GetSize\s*\(\s*\)/}],
+ ref:'using System.Collections.Generic;\n\npublic abstract class FileNode\n{\n    public abstract int GetSize();\n}\n\npublic class FileLeaf : FileNode\n{\n    private int size;\n    public FileLeaf(int size) { this.size = size; }\n    public override int GetSize() { return size; }\n}\n\npublic class Folder : FileNode\n{\n    private List<FileNode> children = new List<FileNode>();\n\n    public void Add(FileNode node) { children.Add(node); }\n\n    public override int GetSize()\n    {\n        int sum = 0;\n        foreach (FileNode node in children)\n        {\n            sum += node.GetSize();\n        }\n        return sum;\n    }\n}\n'},
+
+{id:'decorator', ti:'Декоратор: кофе с молоком',
+ p:'Добавьте к напитку молоко (+15 к цене) через декоратор: базовый абстрактный CoffeeDecorator (реализует ICoffee и хранит оборачиваемый ICoffee) и MilkDecorator : CoffeeDecorator. Цена = цена обёрнутого напитка + 15.',
+ st:'public interface ICoffee\n{\n    int GetCost();\n}\n\npublic class SimpleCoffee : ICoffee\n{\n    public int GetCost() { return 100; }\n}\n\n// TODO: CoffeeDecorator и MilkDecorator\n',
+ hint:'CoffeeDecorator хранит ICoffee, принятый в конструкторе. MilkDecorator вызывает base(coffee) и в GetCost() возвращает inner.GetCost() + 15.',
+ ch:[
+  {l:'CoffeeDecorator реализует ICoffee', re:/class\s+CoffeeDecorator\s*:\s*ICoffee/},
+  {l:'Декоратор хранит ссылку на ICoffee', re:/(protected|private|public)\s+ICoffee\s+\w+\s*;/},
+  {l:'Конструктор CoffeeDecorator принимает ICoffee', re:/CoffeeDecorator\s*\(\s*ICoffee\s+\w+\s*\)/},
+  {l:'MilkDecorator наследует CoffeeDecorator', re:/class\s+MilkDecorator\s*:\s*CoffeeDecorator/},
+  {l:'MilkDecorator вызывает конструктор базового класса base(...)', re:/:\s*base\s*\(/},
+  {l:'GetCost() добавляет 15 к цене обёрнутого объекта', re:/\w+\.GetCost\s*\(\s*\)\s*\+\s*15|15\s*\+\s*\w+\.GetCost\s*\(\s*\)/}],
+ ref:'public interface ICoffee\n{\n    int GetCost();\n}\n\npublic class SimpleCoffee : ICoffee\n{\n    public int GetCost() { return 100; }\n}\n\npublic abstract class CoffeeDecorator : ICoffee\n{\n    protected ICoffee inner;\n\n    protected CoffeeDecorator(ICoffee coffee)\n    {\n        inner = coffee;\n    }\n\n    public virtual int GetCost() { return inner.GetCost(); }\n}\n\npublic class MilkDecorator : CoffeeDecorator\n{\n    public MilkDecorator(ICoffee coffee) : base(coffee) { }\n\n    public override int GetCost() { return inner.GetCost() + 15; }\n}\n'},
+
+{id:'command', ti:'Команда: свет и пульт',
+ p:'Реализуйте интерфейс ICommand (Execute, Undo), команду LightOnCommand (получатель — Light) и пульт Remote, который хранит историю в Stack<ICommand>, выполняет команды и умеет отменять последнюю.',
+ st:'using System.Collections.Generic;\n\npublic class Light\n{\n    public bool IsOn;\n    public void On() { IsOn = true; }\n    public void Off() { IsOn = false; }\n}\n\n// TODO: ICommand, LightOnCommand, Remote\n',
+ hint:'Execute включает свет, Undo — выключает. Remote.Press вызывает Execute и делает Push в стек, Remote.UndoLast делает Pop и вызывает Undo.',
+ ch:[
+  {l:'ICommand с методами Execute и Undo', re:/interface\s+ICommand\s*\{[\s\S]*?\bExecute\s*\([\s\S]*?\bUndo\s*\(/},
+  {l:'LightOnCommand реализует ICommand', re:/class\s+LightOnCommand\s*:\s*ICommand/},
+  {l:'Execute() включает свет: вызывает On()', re:/Execute\s*\(\s*\)\s*\{[\s\S]*?\.On\s*\(\s*\)/},
+  {l:'Undo() выключает свет: вызывает Off()', re:/Undo\s*\(\s*\)\s*\{[\s\S]*?\.Off\s*\(\s*\)/},
+  {l:'Remote хранит Stack<ICommand>', re:/Stack\s*<\s*ICommand\s*>/},
+  {l:'Press запускает Execute и кладёт команду в стек (Push)', re:/Execute\s*\(\s*\)[\s\S]*?\.Push\s*\(/},
+  {l:'Отмена: достаёт команду (Pop) и вызывает Undo()', re:/\.Pop\s*\(\s*\)[\s\S]*?\.Undo\s*\(\s*\)/}],
+ ref:'using System.Collections.Generic;\n\npublic class Light\n{\n    public bool IsOn;\n    public void On() { IsOn = true; }\n    public void Off() { IsOn = false; }\n}\n\npublic interface ICommand\n{\n    void Execute();\n    void Undo();\n}\n\npublic class LightOnCommand : ICommand\n{\n    private Light light;\n\n    public LightOnCommand(Light light) { this.light = light; }\n\n    public void Execute() { light.On(); }\n\n    public void Undo() { light.Off(); }\n}\n\npublic class Remote\n{\n    private Stack<ICommand> history = new Stack<ICommand>();\n\n    public void Press(ICommand command)\n    {\n        command.Execute();\n        history.Push(command);\n    }\n\n    public void UndoLast()\n    {\n        if (history.Count > 0)\n        {\n            ICommand command = history.Pop();\n            command.Undo();\n        }\n    }\n}\n'},
+
+{id:'iterator', ti:'Итератор: обход с конца',
+ p:'Напишите ReverseIterator : IIterator, который обходит NumberCollection с конца, и метод CreateReverseIterator() коллекции, возвращающий этот итератор.',
+ st:'public interface IIterator\n{\n    bool HasNext();\n    int Next();\n}\n\npublic class NumberCollection\n{\n    private int[] items;\n    public NumberCollection(int[] items) { this.items = items; }\n    public int Count { get { return items.Length; } }\n    public int GetAt(int index) { return items[index]; }\n\n    // TODO: CreateReverseIterator\n}\n\n// TODO: ReverseIterator : IIterator\n',
+ hint:'Итератор хранит индекс. Начальное значение Count - 1, HasNext проверяет index >= 0, Next возвращает элемент и уменьшает индекс.',
+ ch:[
+  {l:'ReverseIterator реализует IIterator', re:/class\s+ReverseIterator\s*:\s*IIterator/},
+  {l:'Начальный индекс — последний элемент (Count - 1)', re:/Count\s*-\s*1|Length\s*-\s*1/},
+  {l:'HasNext проверяет index >= 0', re:/HasNext\s*\(\s*\)[\s\S]*?(>=\s*0|>\s*-1)/},
+  {l:'Next уменьшает индекс (index--)', re:/(\w+\s*--|--\s*\w+|\w+\s*-=\s*1|\w+\s*=\s*\w+\s*-\s*1)\s*;/},
+  {l:'Коллекция создаёт итератор: CreateReverseIterator возвращает new ReverseIterator(...)', re:/CreateReverseIterator\s*\(\s*\)[\s\S]*?new\s+ReverseIterator\s*\(/}],
+ ref:'public interface IIterator\n{\n    bool HasNext();\n    int Next();\n}\n\npublic class NumberCollection\n{\n    private int[] items;\n    public NumberCollection(int[] items) { this.items = items; }\n    public int Count { get { return items.Length; } }\n    public int GetAt(int index) { return items[index]; }\n\n    public IIterator CreateReverseIterator()\n    {\n        return new ReverseIterator(this);\n    }\n}\n\npublic class ReverseIterator : IIterator\n{\n    private NumberCollection collection;\n    private int index;\n\n    public ReverseIterator(NumberCollection collection)\n    {\n        this.collection = collection;\n        index = collection.Count - 1;\n    }\n\n    public bool HasNext() { return index >= 0; }\n\n    public int Next()\n    {\n        int value = collection.GetAt(index);\n        index--;\n        return value;\n    }\n}\n'},
+
+{id:'memento', ti:'Хранитель: откат текста',
+ p:'Допишите Save() и Restore(...) в Editor и напишите EditorMemento (хранит текст в закрытом поле) и History (стек снимков EditorMemento).',
+ st:'using System.Collections.Generic;\n\npublic class Editor\n{\n    private string text = "";\n    public void Type(string s) { text += s; }\n    public string GetText() { return text; }\n\n    // TODO: Save() и Restore(...)\n}\n\n// TODO: EditorMemento и History\n',
+ hint:'Save() возвращает new EditorMemento(text). Restore(EditorMemento m) берёт текст из снимка. History хранит Stack<EditorMemento> с методами Push и Pop.',
+ ch:[
+  {l:'EditorMemento хранит текст в закрытом поле', re:[/class\s+EditorMemento/,/private\s+string\s+\w+\s*;/]},
+  {l:'Editor.Save() возвращает new EditorMemento(...)', re:/EditorMemento\s+Save\s*\(\s*\)[\s\S]*?new\s+EditorMemento\s*\(/},
+  {l:'Editor.Restore принимает EditorMemento', re:/void\s+Restore\s*\(\s*EditorMemento\s+\w+\s*\)/},
+  {l:'History хранит Stack<EditorMemento>', re:/class\s+History[\s\S]*?Stack\s*<\s*EditorMemento\s*>/},
+  {l:'History умеет класть (Push) и доставать (Pop) снимки', re:[/\.Push\s*\(/,/\.Pop\s*\(/]}],
+ ref:'using System.Collections.Generic;\n\npublic class EditorMemento\n{\n    private string text;\n    public EditorMemento(string text) { this.text = text; }\n    public string GetText() { return text; }\n}\n\npublic class Editor\n{\n    private string text = "";\n    public void Type(string s) { text += s; }\n    public string GetText() { return text; }\n\n    public EditorMemento Save() { return new EditorMemento(text); }\n\n    public void Restore(EditorMemento memento) { text = memento.GetText(); }\n}\n\npublic class History\n{\n    private Stack<EditorMemento> snapshots = new Stack<EditorMemento>();\n    public void Push(EditorMemento m) { snapshots.Push(m); }\n    public EditorMemento Pop() { return snapshots.Pop(); }\n}\n'},
+
+{id:'mediator', ti:'Посредник: чат-комната',
+ p:'Напишите интерфейс IChatMediator с методом Send(string message, User sender), класс ChatRoom : IChatMediator (список пользователей, рассылка всем, кроме отправителя) и допишите User: он знает только посредника и умеет Send(...) и Receive(...).',
+ st:'using System.Collections.Generic;\n\npublic class User\n{\n    public string Name;\n    // TODO: ссылка на посредника, Send(...), Receive(...)\n}\n\n// TODO: IChatMediator и ChatRoom\n',
+ hint:'User хранит поле IChatMediator и в Send вызывает mediator.Send(message, this). ChatRoom в цикле вызывает Receive у всех, кроме sender.',
+ ch:[
+  {l:'Интерфейс IChatMediator с методом Send', re:/interface\s+IChatMediator[\s\S]*?\bSend\s*\(/},
+  {l:'ChatRoom реализует IChatMediator', re:/class\s+ChatRoom\s*:\s*IChatMediator/},
+  {l:'ChatRoom хранит список List<User>', re:/List\s*<\s*User\s*>/},
+  {l:'Рассылка всем, кроме отправителя', re:/foreach\s*\([^)]*\bin\s+\w+\s*\)[\s\S]*?!=\s*\w+[\s\S]*?\.Receive\s*\(/},
+  {l:'User хранит ссылку на посредника (поле IChatMediator)', re:/IChatMediator\s+\w+\s*;/},
+  {l:'User.Send обращается к посреднику, передавая себя (this)', re:/\w+\.Send\s*\([^)]*\bthis\b[^)]*\)/},
+  {l:'У User есть метод Receive(string ...)', re:/void\s+Receive\s*\(\s*string\s+\w+\s*\)/}],
+ ref:'using System;\nusing System.Collections.Generic;\n\npublic interface IChatMediator\n{\n    void Send(string message, User sender);\n}\n\npublic class User\n{\n    public string Name;\n    private IChatMediator mediator;\n\n    public User(string name, IChatMediator mediator)\n    {\n        Name = name;\n        this.mediator = mediator;\n    }\n\n    public void Send(string message) { mediator.Send(message, this); }\n\n    public void Receive(string message) { Console.WriteLine(Name + " получил: " + message); }\n}\n\npublic class ChatRoom : IChatMediator\n{\n    private List<User> users = new List<User>();\n\n    public void Register(User user) { users.Add(user); }\n\n    public void Send(string message, User sender)\n    {\n        foreach (User user in users)\n        {\n            if (user != sender) user.Receive(message);\n        }\n    }\n}\n'},
+
+{id:'strategy', ti:'Стратегия: расчёт цены',
+ p:'Напишите интерфейс IPriceStrategy с методом decimal GetPrice(decimal basePrice), стратегии RegularPrice и SalePrice (скидка 20%) и контекст ShoppingCart, который хранит стратегию, меняет её методом SetStrategy и делегирует расчёт.',
+ st:'// TODO: IPriceStrategy, RegularPrice, SalePrice, ShoppingCart\n',
+ hint:'ShoppingCart хранит поле IPriceStrategy, SetStrategy присваивает его, а GetTotal возвращает strategy.GetPrice(basePrice). SalePrice умножает цену на 0.8m.',
+ ch:[
+  {l:'Интерфейс IPriceStrategy с методом GetPrice(decimal ...)', re:/interface\s+IPriceStrategy[\s\S]*?GetPrice\s*\(\s*decimal\s+\w+\s*\)/},
+  {l:'RegularPrice и SalePrice реализуют интерфейс', re:[/class\s+RegularPrice\s*:\s*IPriceStrategy/,/class\s+SalePrice\s*:\s*IPriceStrategy/]},
+  {l:'SalePrice применяет скидку 20%', re:/0\.8|0\.2|20\s*\/\s*100|80\s*\/\s*100|100\s*-\s*20/},
+  {l:'ShoppingCart хранит стратегию (поле IPriceStrategy)', re:/class\s+ShoppingCart[\s\S]*?IPriceStrategy\s+\w+\s*(;|=)/},
+  {l:'Есть метод SetStrategy(IPriceStrategy ...)', re:/void\s+SetStrategy\s*\(\s*IPriceStrategy\s+\w+\s*\)/},
+  {l:'Расчёт делегируется стратегии: strategy.GetPrice(...)', re:/\w+\.GetPrice\s*\(/}],
+ ref:'public interface IPriceStrategy\n{\n    decimal GetPrice(decimal basePrice);\n}\n\npublic class RegularPrice : IPriceStrategy\n{\n    public decimal GetPrice(decimal basePrice) { return basePrice; }\n}\n\npublic class SalePrice : IPriceStrategy\n{\n    public decimal GetPrice(decimal basePrice) { return basePrice * 0.8m; }\n}\n\npublic class ShoppingCart\n{\n    private IPriceStrategy strategy = new RegularPrice();\n\n    public void SetStrategy(IPriceStrategy strategy) { this.strategy = strategy; }\n\n    public decimal GetTotal(decimal basePrice) { return strategy.GetPrice(basePrice); }\n}\n'}
+];
+
+
+/* ====== ЭНДЖИН ====== */
+var state = {mode:'', filter:null, lives:5, score:0, streak:0, ok:0, total:0, q:0, qTotal:8, level:1, list:[], cur:null, answered:false, picked:-1};
+var praise = ['Отлично!','Так держать!','Архитектор!','Паттерн распознан!','Чистый дизайн!'];
+var tips = ['Паттерн — это решение типовой проблемы, а не готовый код.','Программируйте на уровне интерфейса, а не реализации.','Предпочитайте композицию наследованию.','Прежде чем применять паттерн — убедитесь, что проблема есть.'];
+
+function $(id){ return document.getElementById(id); }
+function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function pick(a){ return a[rand(0,a.length-1)]; }
+function shuffle(a){ var r=a.slice(),i,j,t; for(i=r.length-1;i>0;i--){ j=rand(0,i); t=r[i]; r[i]=r[j]; r[j]=t; } return r; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function pat(id){ for(var i=0;i<P.length;i++) if(P[i].id===id) return P[i]; return null; }
+
+/* подсветка C# */
+function hl(code){
+  var re=/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|\b(abstract|class|interface|public|private|protected|static|new|return|void|int|string|bool|decimal|double|char|if|else|for|foreach|while|in|this|base|override|virtual|null|true|false|using|namespace|get|set|throw|lock|object|readonly)\b|\b([A-Z][A-Za-z0-9_]*)\b/g;
+  return esc(code).replace(re,function(m,c,s,k,t){
+    if(c) return '<span class="c">'+c+'</span>';
+    if(s) return '<span class="s">'+s+'</span>';
+    if(k) return '<span class="k">'+k+'</span>';
+    return '<span class="t">'+t+'</span>';
+  });
+}
+
+/* прогресс */
+function loadProg(){ try{ var s=localStorage.getItem('patternsCity'); if(s) return JSON.parse(s); }catch(e){} return {}; }
+function saveProg(p){ try{ localStorage.setItem('patternsCity', JSON.stringify(p)); }catch(e){} }
+var prog=loadProg();
+function mark(id,ok){ if(!id) return; if(!prog[id]) prog[id]={ok:0,total:0,code:false}; prog[id].total++; if(ok) prog[id].ok++; saveProg(prog); }
+function building(id){ var p=prog[id]; if(!p||p.total===0) return '🏗️'; if(p.ok>=10) return '🏰'; if(p.ok>=6) return '🏢'; return '🏠'; }
+function pct(id){ var p=prog[id]; if(!p||p.total===0) return 0; return Math.min(100,Math.round(p.ok/10*100)); }
+
+function renderCity(){
+  var h='', cats=['creational','structural','behavioral'], c, i;
+  for(c=0;c<cats.length;c++){
+    h+='<div class="district">'+DISTRICT_ICON[cats[c]]+' '+CATS[cats[c]]+'</div><div class="city">';
+    for(i=0;i<P.length;i++){
+      if(P[i].cat!==cats[c]) continue;
+      h+='<div class="tile" onclick="openLib(\''+P[i].id+'\')"><div class="b">'+building(P[i].id)+'</div><div class="n">'+P[i].ru+'</div><div class="bar"><i style="width:'+pct(P[i].id)+'%"></i></div><div class="crown">'+((prog[P[i].id]&&prog[P[i].id].code)?'👑 код':'')+'</div></div>';
+    }
+    h+='</div>';
+  }
+  $('city').innerHTML=h;
+}
+
+function showScreen(n){
+  var ids=['menu','library','game','result','practicum'], i;
+  for(i=0;i<ids.length;i++) $(ids[i]).classList.toggle('active',ids[i]===n);
+  $('stats').style.visibility=(n==='game')?'visible':'hidden';
+  window.scrollTo(0,0);
+}
+function goMenu(){ renderCity(); showScreen('menu'); }
+
+/* ====== ТЕОРИЯ ====== */
+function openLib(id){
+  var side='', cats=['creational','structural','behavioral'], c, i;
+  for(c=0;c<cats.length;c++){
+    side+='<div class="grp">'+CATS[cats[c]]+'</div>';
+    for(i=0;i<P.length;i++) if(P[i].cat===cats[c]) side+='<button id="lb_'+P[i].id+'" onclick="openLib(\''+P[i].id+'\')">'+P[i].ic+' '+P[i].ru+'</button>';
+  }
+  $('libSide').innerHTML=side;
+  var p=pat(id), h='', k;
+  h+='<h2>'+p.ic+' '+p.ru+' <span class="muted" style="font-size:18px">('+p.en+')</span></h2>';
+  h+='<span class="badge '+p.cat+'">'+CATS[p.cat]+'</span><span class="muted">'+(p.id==='simpleFactory'?'вне каталога GoF':'Гамма и др., '+CH[p.cat])+'</span>';
+  if(p.note) h+='<div class="related" style="margin-top:10px">ℹ️ '+p.note+'</div>';
+  h+='<div class="sec"><h4>Назначение</h4><p>'+p.intent+'</p></div>';
+  h+='<div class="sec"><h4>Когда применять</h4><ul>';
+  for(k=0;k<p.when.length;k++) h+='<li>'+p.when[k]+'</li>';
+  h+='</ul></div>';
+  h+='<div class="sec"><h4>Структура</h4><pre class="uml">'+esc(p.uml)+'</pre><table class="roles">';
+  for(k=0;k<p.roles.length;k++) h+='<tr><td>'+p.roles[k][0]+'</td><td>'+p.roles[k][1]+'</td></tr>';
+  h+='</table></div>';
+  h+='<div class="sec"><h4>Как это работает</h4><p>'+p.how+'</p></div>';
+  h+='<div class="sec cols"><div class="good"><h4 style="color:var(--green)">Плюсы</h4><ul>';
+  for(k=0;k<p.pros.length;k++) h+='<li>'+p.pros[k]+'</li>';
+  h+='</ul></div><div class="bad"><h4 style="color:var(--pink)">Минусы и ограничения</h4><ul>';
+  for(k=0;k<p.cons.length;k++) h+='<li>'+p.cons[k]+'</li>';
+  h+='</ul></div></div>';
+  h+='<div class="sec"><h4>Пример из книги</h4><p>'+p.book+'</p></div>';
+  h+='<div class="sec"><h4>Пример из жизни</h4><p>'+p.life+'</p></div>';
+  h+='<div class="sec"><h4>В .NET / C#</h4><p>'+p.dotnet+'</p></div>';
+  h+='<div class="sec"><h4>Не путать с</h4>';
+  for(k=0;k<p.related.length;k++){ var rp=pat(p.related[k].id); h+='<div class="related"><b>'+rp.ru+'.</b> '+p.related[k].diff+' <a href="#" style="color:var(--cyan)" onclick="openLib(\''+rp.id+'\');return false;">Открыть →</a></div>'; }
+  h+='</div>';
+  h+='<div class="sec"><h4>Пример кода на C#</h4><p class="muted" style="font-size:14px">Тот же код лежит в проекте PatternsDemo (запускается из Visual Studio).</p><pre class="code">'+hl(CODE[p.id])+'</pre><button class="btn ghost small" onclick="copyCode(\''+p.id+'\')">📋 Скопировать код</button></div>';
+  h+='<div class="row"><button class="btn green" onclick="startGame(\'exam\',\''+p.id+'\')">🎯 Тренироваться по этому паттерну</button><button class="btn orange" onclick="openPracticum(\''+p.id+'\')">💻 Написать код</button></div>';
+  $('libMain').innerHTML=h;
+  showScreen('library');
+  var b=$('lb_'+id); if(b) b.classList.add('on');
+}
+function copyCode(id){
+  try{ navigator.clipboard.writeText(CODE[id]); }catch(e){
+    var t=document.createElement('textarea'); t.value=CODE[id]; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(e2){} document.body.removeChild(t);
+  }
+}
+
+/* ====== ВОПРОСЫ ====== */
+function choiceQ(pid,label,title,bodyHtml,opts,correct,why,wrongHint){
+  var order=shuffle(opts.map(function(o,i){ return i; })), options=[], ci=0, i;
+  for(i=0;i<order.length;i++){ options.push(opts[order[i]]); if(order[i]===correct) ci=i; }
+  return {kind:'choice', pid:pid, label:label, title:title, body:bodyHtml, options:options, correct:ci, why:why, wrong:wrongHint||null};
+}
+function scenQ(it){
+  var p=pat(it.id), d=CONFUSE[it.id], others=[], i;
+  others.push(d[0]); others.push(d[1]);
+  var pool=[]; for(i=0;i<P.length;i++) if(P[i].id!==it.id && others.indexOf(P[i].id)<0) pool.push(P[i].id);
+  others.push(pick(pool));
+  var ids=[it.id].concat(others), opts=[]; for(i=0;i<ids.length;i++) opts.push(pat(ids[i]).ru);
+  var q=choiceQ(it.id,'Какой паттерн?','Какой паттерн здесь нужен?','<div class="related">'+it.t+'</div>',opts,0,'<p><b>'+p.ru+'.</b> '+it.w+'</p><p class="muted">'+p.ru+' — '+p.short+'.</p>');
+  q.wrongMap={}; for(i=0;i<opts.length;i++) q.wrongMap[opts[i]]=pat(ids[i]);
+  q.explainWrong=function(txt){ var w=this.wrongMap[txt]; return w&&w.id!==it.id ? '<p>Выбран «'+w.ru+'»: этот паттерн '+w.short+'. Здесь задача другая.</p>' : ''; };
+  return q;
+}
+function fillQ(it){
+  var codeHtml=hl(it.code).replace('___','<span class="blank">&nbsp;?&nbsp;</span>');
+  var opts=it.o.map(function(o){ return '<code>'+esc(o)+'</code>'; });
+  return choiceQ(it.id,'Дополни код · '+pat(it.id).ru,it.ti+': что вставить вместо «?»','<pre class="code">'+codeHtml+'</pre>',opts,0,'<p>'+it.w+'</p>');
+}
+function cmpQ(it){
+  var q=choiceQ(it.ids[0],'Чем отличаются','',' ',it.o,0,'<p>'+it.w+'</p>');
+  q.title=it.q; return q;
+}
+function catQ(){
+  var p=pick(P), names=['Порождающие','Структурные','Поведенческие'], ids=['creational','structural','behavioral'];
+  var q=choiceQ(p.id,'Классификация GoF','К какой группе относится паттерн «'+p.ru+'»?',' ',names,ids.indexOf(p.cat),'<p><b>'+p.ru+'</b> — '+CATS[p.cat].toLowerCase()+' паттерн ('+CH[p.cat]+' книги'+(p.id==='simpleFactory'?', хотя сам паттерн в каталоге GoF отсутствует — это идиома':'')+').</p><p class="muted">Порождающие — как создавать объекты; структурные — как собирать классы и объекты в структуры; поведенческие — как объекты взаимодействуют и распределяют обязанности.</p>');
+  return q;
+}
+function bugQ(it){ return {kind:'bug', pid:it.id, label:'Найди ошибку · '+pat(it.id).ru, title:'Нажмите на строку, в которой допущена ошибка', ti:it.ti, lines:it.lines, bad:it.bad, why:'<p>'+it.w+'</p>'}; }
+function rolesQ(it){ return {kind:'roles', pid:it.id, label:'Архитектор · '+pat(it.id).ru, title:'Сопоставьте классы с ролями паттерна «'+pat(it.id).ru+'»', t:it.t, pool:it.pool, r:it.r, why:'<p>Роли паттерна «'+pat(it.id).ru+'»: '+it.r.map(function(x){ return '<b>'+x[0]+'</b> → '+x[1][0]; }).join('; ')+'.</p>'}; }
+
+function buildQuestions(mode,filter){
+  var list=[], i, pool=[];
+  function add(arr,fn){ var a=shuffle(arr.filter(function(x){ return !filter || x.id===filter || (x.ids && x.ids.indexOf(filter)>=0); })); for(var j=0;j<a.length;j++) pool.push({fn:fn,it:a[j],t:fn.name}); }
+  if(mode==='scenario'||mode==='exam') add(SCEN,scenQ);
+  if(mode==='fill'||mode==='exam') add(FILL,fillQ);
+  if(mode==='bug'||mode==='exam') add(BUG,bugQ);
+  if(mode==='roles'||mode==='exam') add(ROLES,rolesQ);
+  if(mode==='compare'||mode==='exam') add(CMP,cmpQ);
+  pool=shuffle(pool);
+  if(mode==='exam'&&!filter){
+    var byT={}, order=[], k;
+    for(i=0;i<pool.length;i++){ if(!byT[pool[i].t]) byT[pool[i].t]=[]; byT[pool[i].t].push(pool[i]); }
+    var names=Object.keys(byT), idx=0;
+    while(order.length<state.qTotal){ var key=names[idx%names.length]; if(byT[key].length) order.push(byT[key].shift()); idx++; if(idx>200) break; }
+    pool=order;
+  }
+  for(i=0;i<pool.length && list.length<state.qTotal;i++) list.push(pool[i].fn(pool[i].it));
+  if(mode==='compare'||(mode==='exam'&&!filter)){
+    while(list.length<state.qTotal && mode==='compare') list.push(catQ());
+    if(mode==='compare' && list.length>=2) list[list.length-1]=catQ();
+  }
+  if(mode==='exam' && filter && list.length<state.qTotal){ /* мало вопросов по паттерну — это нормально */ }
+  return shuffle(list);
+}
+
+/* ====== ИГРОВОЙ ЦИКЛ ====== */
+function updateStats(){
+  var h='',i; state.level=1+Math.floor(state.score/70);
+  for(i=0;i<5;i++) h+=i<state.lives?'❤️':'🖤';
+  $('stats').innerHTML='<span class="pill">'+h+'</span><span class="pill">⭐ '+state.score+'</span><span class="pill">🔥 '+state.streak+'</span><span class="pill">Ур. '+state.level+'</span>';
+}
+function mascot(em,txt){ $('mEm').textContent=em; $('mTxt').textContent=txt; }
+function startGame(mode,filter){
+  state.mode=mode; state.filter=filter||null; state.lives=5; state.score=0; state.streak=0; state.ok=0; state.total=0; state.q=0; state.qTotal=(filter?7:8);
+  state.list=buildQuestions(mode,state.filter);
+  if(state.list.length===0){ goMenu(); return; }
+  showScreen('game'); updateStats(); mascot('🧑‍💻',pick(tips)); nextQuestion();
+}
+function replay(){ startGame(state.mode,state.filter); }
+function nextQuestion(){
+  if(state.q>=state.list.length){ showResult(false); return; }
+  var q=state.list[state.q]; state.q++; state.cur=q; state.answered=false; state.picked=-1;
+  $('qLabel').textContent='Вопрос '+state.q+' из '+state.list.length+' · '+q.label;
+  $('qText').innerHTML=q.title;
+  $('fb').style.display='none'; $('fb').innerHTML=''; $('nextWrap').style.display='none';
+  $('hintBox').style.display='none'; $('hintBtn').style.display='inline-block'; $('checkBtn').style.display='none';
+  var body=$('qBody'), i, h='';
+  if(q.kind==='choice'){
+    h+=q.body; h+='<div class="choices">';
+    for(i=0;i<q.options.length;i++) h+='<button class="choice" id="ch'+i+'" onclick="answerChoice('+i+')">'+q.options[i]+'</button>';
+    h+='</div>'; body.innerHTML=h;
+  } else if(q.kind==='bug'){
+    h+='<div class="label">'+q.ti+'</div><div class="bugcode">';
+    for(i=0;i<q.lines.length;i++) h+='<div class="bugline" id="bl'+i+'" onclick="answerBug('+i+')"><span class="no">'+(i+1)+'</span><span>'+hl(q.lines[i])+'</span></div>';
+    h+='</div>'; body.innerHTML=h;
+  } else {
+    h+='<div class="related">'+q.t+'</div>';
+    for(i=0;i<q.r.length;i++){
+      h+='<div class="rolesrow"><b>'+q.r[i][0]+'</b><select class="sel" id="sel'+i+'"><option value="">— выберите —</option>';
+      var sh=shuffle(q.pool), j; for(j=0;j<sh.length;j++) h+='<option value="'+esc(sh[j])+'">'+esc(sh[j])+'</option>';
+      h+='</select></div>';
+    }
+    body.innerHTML=h; $('checkBtn').style.display='inline-block';
+  }
+}
+function finish(ok,extra){
+  var q=state.cur, gain=0, msg;
+  state.answered=true; state.total++; mark(q.pid,ok);
+  if(ok){ state.ok++; state.streak++; gain=10; if(state.streak%3===0) gain+=5; state.score+=gain; msg='<div class="fb-title">✅ Верно! +'+gain+'</div>'; mascot('🤩',pick(praise)); }
+  else { state.lives--; state.streak=0; msg='<div class="fb-title">❌ Не совсем</div>'; mascot('🤔','Ничего страшного — разберём ошибку.'); }
+  var fb=$('fb'); fb.className='fb '+(ok?'ok':'bad'); fb.innerHTML=msg+(extra||'')+q.why; fb.style.display='block';
+  $('hintBtn').style.display='none'; $('hintBox').style.display='none'; $('checkBtn').style.display='none';
+  var label='Дальше →'; if(state.lives<=0||state.q>=state.list.length) label='Результат →';
+  $('nextBtn').textContent=label; $('nextWrap').style.display='block'; updateStats();
+}
+function answerChoice(i){
+  if(state.answered) return;
+  var q=state.cur, ok=(i===q.correct), k;
+  for(k=0;k<q.options.length;k++){ var b=$('ch'+k); b.classList.add('locked'); if(k===q.correct) b.classList.add('right'); }
+  if(!ok) $('ch'+i).classList.add('wrong');
+  var extra=''; if(!ok && q.explainWrong) extra=q.explainWrong(q.options[i]);
+  finish(ok,extra);
+}
+function answerBug(i){
+  if(state.answered) return;
+  var q=state.cur, ok=(i===q.bad), k;
+  for(k=0;k<q.lines.length;k++) $('bl'+k).classList.add('locked');
+  $('bl'+q.bad).classList.add('right'); if(!ok) $('bl'+i).classList.add('wrong');
+  finish(ok,'');
+}
+function checkRoles(){
+  if(state.answered) return;
+  var q=state.cur, i, allOk=true, sel;
+  for(i=0;i<q.r.length;i++){
+    sel=$('sel'+i); if(!sel.value){ sel.focus(); return; }
+  }
+  for(i=0;i<q.r.length;i++){
+    sel=$('sel'+i); var good=(q.r[i][1].indexOf(sel.value)>=0);
+    sel.classList.add(good?'right':'wrong'); sel.disabled=true; if(!good) allOk=false;
+  }
+  finish(allOk,'');
+}
+function nextClick(){
+  if(state.lives<=0||state.q>=state.list.length){ showResult(state.lives<=0); return; }
+  nextQuestion();
+}
+function showHint(){
+  var q=state.cur, t='';
+  if(q.kind==='choice') t='Вспомните назначение каждого паттерна и исключите явно неподходящие варианты.';
+  else if(q.kind==='bug') t='Спросите себя: какая идея у этого паттерна и какая строка ей противоречит?';
+  else t='Начните с интерфейса или абстрактного класса — это обычно Product/Component/Strategy/Mediator. Конкретный класс — его реализация.';
+  $('hintBox').textContent='💡 '+t; $('hintBox').style.display='block';
+}
+function showResult(over){
+  var acc=state.total>0?state.ok/state.total:0, stars=acc>=0.9?3:(acc>=0.7?2:1), i, st='';
+  if(over) stars=Math.min(stars,1);
+  for(i=0;i<3;i++) st+=i<stars?'⭐':'☆';
+  $('resTitle').textContent=over?'Жизни закончились 💔':'Раунд пройден! 🎉';
+  $('resStars').textContent=st;
+  $('resText').innerHTML='Очки: <b>'+state.score+'</b><br>Верных ответов: <b>'+state.ok+'</b> из <b>'+state.total+'</b> ('+Math.round(acc*100)+'%)<br>'+(over?'Загляните в теорию и попробуйте снова!':(stars===3?'Отличное знание паттернов!':'Хороший результат — повторите слабые места в теории.'));
+  var best=0; try{ best=parseInt(localStorage.getItem('patternsBest')||'0',10)||0; }catch(e){}
+  if(state.score>best){ try{ localStorage.setItem('patternsBest',String(state.score)); }catch(e){} $('resBest').textContent='🏅 Новый рекорд!'; } else $('resBest').textContent='Рекорд: '+best+' очков';
+  showScreen('result');
+}
+
+/* ====== ПРАКТИКУМ ====== */
+function stripComments(code){ return code.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,''); }
+function runChecks(code,task){
+  var src=stripComments(code), res=[], i, c, ok;
+  for(i=0;i<task.ch.length;i++){
+    c=task.ch[i]; var list=(c.re instanceof Array)?c.re:[c.re]; ok=true;
+    for(var j=0;j<list.length;j++) if(!list[j].test(src)) ok=false;
+    res.push({l:c.l,ok:ok,b:!!c.b});
+  }
+  return res;
+}
+function openPracticum(id){
+  var opts='', i; for(i=0;i<PX.length;i++) opts+='<option value="'+PX[i].id+'">'+pat(PX[i].id).ic+' '+pat(PX[i].id).ru+' — '+PX[i].ti+'</option>';
+  $('pxSel').innerHTML=opts; showScreen('practicum'); pxLoad(id||PX[0].id); $('pxSel').value=id||PX[0].id;
+}
+function pxTask(id){ for(var i=0;i<PX.length;i++) if(PX[i].id===id) return PX[i]; return PX[0]; }
+function pxLoad(id){
+  var t=pxTask(id), p=pat(id);
+  $('pxBody').innerHTML='<div class="related"><b>Задание.</b> '+esc(t.p)+'</div><div class="row"><span class="badge '+p.cat+'">'+CATS[p.cat]+'</span><a href="#" style="color:var(--cyan)" onclick="openLib(\''+id+'\');return false;">📚 Теория по паттерну</a></div>'+
+   '<textarea class="editor" id="pxCode" spellcheck="false"></textarea>'+
+   '<div class="row"><button class="btn green" onclick="pxCheck()">✔ Проверить</button><button class="btn ghost" onclick="pxHint()">💡 Подсказка</button><button class="btn ghost" onclick="pxRef()">👁 Показать эталон</button><button class="btn ghost" onclick="pxReset()">↺ Сначала</button></div>'+
+   '<div class="hintbox" id="pxHint"></div><div class="checks" id="pxRes"></div><div id="pxRef"></div>';
+  var ta=$('pxCode'); ta.value=t.st;
+  ta.onkeydown=function(e){ if(e.key==='Tab'){ e.preventDefault(); var s=ta.selectionStart; ta.value=ta.value.substring(0,s)+'    '+ta.value.substring(ta.selectionEnd); ta.selectionStart=ta.selectionEnd=s+4; } };
+}
+function pxCurrentId(){ return $('pxSel').value; }
+function pxCheck(){
+  var t=pxTask(pxCurrentId()), res=runChecks($('pxCode').value,t), h='', allReq=true, i;
+  for(i=0;i<res.length;i++){
+    if(!res[i].ok && !res[i].b) allReq=false;
+    h+='<div class="'+(res[i].ok?'ok':(res[i].b?'bonus':'no'))+'">'+(res[i].ok?'✅ ':(res[i].b?'✨ ':'❌ '))+esc(res[i].l)+'</div>';
+  }
+  if(allReq){
+    h+='<div class="ok"><b>🎉 Все обязательные признаки паттерна найдены!</b> Сравните со своим решением эталон и объясните, почему оно работает.</div>';
+    var id=pxCurrentId(); if(!prog[id]) prog[id]={ok:0,total:0,code:false}; if(!prog[id].code){ prog[id].code=true; saveProg(prog); }
+  } else h+='<div class="bonus">Пока не все признаки на месте. Проверка идёт по ключевым словам, поэтому используйте имена классов и методов из задания.</div>';
+  $('pxRes').innerHTML=h;
+}
+function pxHint(){ var t=pxTask(pxCurrentId()); $('pxHint').textContent='💡 '+t.hint; $('pxHint').style.display='block'; }
+function pxRef(){ var t=pxTask(pxCurrentId()); $('pxRef').innerHTML='<div class="sec"><h4>Эталонное решение</h4><pre class="code">'+hl(t.ref)+'</pre></div>'; }
+function pxReset(){ var t=pxTask(pxCurrentId()); $('pxCode').value=t.st; $('pxRes').innerHTML=''; $('pxRef').innerHTML=''; $('pxHint').style.display='none'; }
+
+function init(){
+  $('hintBtn').onclick=showHint; $('nextBtn').onclick=nextClick; $('checkBtn').onclick=checkRoles;
+  goMenu();
+}
+document.addEventListener('DOMContentLoaded',init);
+
+</script>
+</body>
+</html>
